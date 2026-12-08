@@ -1,6 +1,13 @@
 Options -MultiViews
 RewriteEngine On
 
+# One origin for the site and the API: https://hpc.org.jo (avoids CORS errors)
+RewriteCond %{HTTP_HOST} ^www\.hpc\.org\.jo$ [NC]
+RewriteRule ^ https://hpc.org.jo%{REQUEST_URI} [L,R=301]
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP_HOST} ^hpc\.org\.jo$ [NC]
+RewriteRule ^ https://hpc.org.jo%{REQUEST_URI} [L,R=301]
+
 # Handle Authorization Header
 RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
