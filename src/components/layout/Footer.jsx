@@ -150,7 +150,7 @@ export default function Footer() {
                     {item.label}
                   </Link>
                   {index < footerLegalLinks.length - 1 ? (
-                    <span className="footer-bottom__separator" aria-hidden="true">
+                    <span className="footer-bottom__separator test" aria-hidden="true">
                       |
                     </span>
                   ) : null}
@@ -163,7 +163,8 @@ export default function Footer() {
           <p className="footer-bottom__credit">
             {t('footer.creditLabel')}{' '}
             <a href={FOOTER_CREDIT.href} target="_blank" rel="noopener noreferrer">
-              {FOOTER_CREDIT.company}
+              {FOOTER_CREDIT.company} 
+
             </a>
           </p>
         </div>
