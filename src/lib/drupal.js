@@ -1,4 +1,4 @@
-import { getDrupalBaseUrl, normalizeSiteLanguage, useDrupalApiProxy } from './env.js';
+import { getDrupalBaseUrl, normalizeSiteLanguage, stripDrupalBasePath, useDrupalApiProxy } from './env.js';
 
 export function normalizeDrupalUrl(url) {
   if (!url) return null;
@@ -27,13 +27,13 @@ export function resolveDrupalFileUrl(relativeOrAbsoluteUrl) {
     if (url.startsWith('/api/')) {
       return url;
     }
-    return toProxiedDrupalPath(url);
+    return toProxiedDrupalPath(stripDrupalBasePath(url));
   }
 
   const base = getDrupalBaseUrl();
   if (!base) return url;
 
-  return `${base}${url.startsWith('/') ? url : `/${url}`}`;
+  return `${base}${stripDrupalBasePath(url.startsWith('/') ? url : `/${url}`)}`;
 }
 
 export function buildJsonApiPath(path, lang) {

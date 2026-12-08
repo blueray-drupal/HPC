@@ -1,5 +1,5 @@
 import { buildJsonApiPath, normalizeDrupalUrl } from '@/lib/drupal.js';
-import { getDrupalBaseUrl, getDrupalDefaultLanguage, useDrupalApiProxy } from '@/lib/env.js';
+import { getDrupalBaseUrl, getDrupalDefaultLanguage, stripDrupalBasePath, useDrupalApiProxy } from '@/lib/env.js';
 import { filterNodesByLanguage, nodeMatchesLanguage } from './languageContent.js';
 import { drupalApi } from './axios.config.js';
 
@@ -23,7 +23,7 @@ function resolveJsonApiPageUrl(href) {
       pathname = pathname.slice(4);
     }
 
-    return `${pathname}${search}`;
+    return `${stripDrupalBasePath(pathname)}${search}`;
   } catch {
     return null;
   }

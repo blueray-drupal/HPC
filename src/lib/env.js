@@ -9,6 +9,20 @@ export function getDrupalBaseUrl() {
   return trimTrailingSlash(import.meta.env.VITE_DRUPAL_URL || DEFAULT_DRUPAL_URL);
 }
 
+/**
+ * Drupal may live in a sub-folder (e.g. /backend/install-dir/web). It returns paths that
+ * already include that folder, while VITE_DRUPAL_URL / the /api proxy add it again.
+ */
+export function stripDrupalBasePath(path) {
+  let basePath = '';
+  try {
+    basePath = trimTrailingSlash(new URL(getDrupalBaseUrl()).pathname);
+  } catch {
+    return path;
+  }
+  return basePath && path.startsWith(`${basePath}/`) ? path.slice(basePath.length) : path;
+}
+
 /** Same-origin /api proxy (Vite dev server or Apache on production). Avoids browser CORS to Drupal. */
 export function useDrupalApiProxy() {
   if (import.meta.env.DEV) return true;

@@ -1,4 +1,4 @@
-import { getDrupalBaseUrl } from './env.js';
+import { getDrupalBaseUrl, stripDrupalBasePath } from './env.js';
 
 function getDrupalFilePath(url) {
   if (!url) return null;
@@ -15,7 +15,7 @@ function getDrupalFilePath(url) {
     const baseParsed = base ? new URL(base) : null;
 
     if (baseParsed && parsed.origin === baseParsed.origin) {
-      return `${parsed.pathname}${parsed.search}`;
+      return `${stripDrupalBasePath(parsed.pathname)}${parsed.search}`;
     }
   } catch {
     return null;
