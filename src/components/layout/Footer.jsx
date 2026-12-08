@@ -164,8 +164,6 @@ export default function Footer() {
             {t('footer.creditLabel')}{' '}
             <a href={FOOTER_CREDIT.href} target="_blank" rel="noopener noreferrer">
               {FOOTER_CREDIT.company}
-
-              TESTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
             </a>
           </p>
         </div>
