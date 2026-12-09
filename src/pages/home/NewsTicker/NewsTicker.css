@@ -65,6 +65,10 @@
   height: 100%;
   padding-inline: 1.25rem;
   white-space: nowrap;
+  
+  flex-direction: row;
+  padding: 0 8px;
+
 }
 
 .news-ticker__separator {
