@@ -20,13 +20,16 @@ function CalendarIcon() {
 }
 
 const LATEST_NEWS_COUNT = 4;
+const HOME_NEWS_FETCH_LIMIT = 12;
 const NEWS_LIST_PATH = '/media/news';
 
 export default function NewsSection() {
   const { language } = useLanguage();
   const { t } = useTranslation();
   const { data, loading } = useDrupalFetch((lang) =>
-    fetchNews(lang).catch(() => localizedStaticFallback(lang, NEWS_ITEMS_FALLBACK) ?? []),
+    fetchNews(lang, { limit: HOME_NEWS_FETCH_LIMIT }).catch(
+      () => localizedStaticFallback(lang, NEWS_ITEMS_FALLBACK) ?? [],
+    ),
   );
   const newsItems = data?.length
     ? data
