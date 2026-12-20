@@ -8,6 +8,7 @@ import { NEWS_TICKER_ITEMS } from './newsTickerData.js';
 import './NewsTicker.css';
 
 const TICKER_NEWS_LIMIT = 4;
+const HOME_NEWS_FETCH_LIMIT = 12;
 
 /** Half-loop duration at 4 headlines × 4 repeats (matches original static ticker feel). */
 const TICKER_BASE_DURATION_SEC = 150;
@@ -90,7 +91,9 @@ export default function NewsTicker() {
   const trackRef = useRef(null);
   const [paused, setPaused] = useState(false);
 
-  const { data, loading } = useDrupalFetch((lang) => fetchNews(lang).catch(() => null));
+  const { data, loading } = useDrupalFetch((lang) =>
+    fetchNews(lang, { limit: HOME_NEWS_FETCH_LIMIT }).catch(() => null),
+  );
 
   const tickerItems = useMemo(() => {
     if (data?.length) {

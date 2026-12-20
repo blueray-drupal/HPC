@@ -323,7 +323,36 @@ line-height: var(--line-height-30, 30px); /* 211.268% */
   .footer-topbar__inner,
   .footer-bottom__inner {
     flex-direction: column;
+    align-items: stretch;
+  }
+
+  .footer-topbar__inner {
+    gap: 1rem;
+    padding-block: 1rem;
+  }
+
+  .footer-topbar__nav {
+    flex-direction: column;
     align-items: flex-start;
+    gap: 0.7rem;
+    width: 100%;
+  }
+
+  .footer-topbar__divider {
+    display: none;
+  }
+
+  .footer-topbar__socials {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    width: 100%;
+    flex-shrink: 1;
+  }
+
+  .footer-topbar__social-icons {
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 
   .footer-main__inner {

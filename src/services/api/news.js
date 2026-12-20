@@ -123,11 +123,11 @@ async function fetchCategoryTerms(language) {
   return extractTerms(response);
 }
 
-async function fetchNewsNodes(language) {
+async function fetchNewsNodes(language, { limit = 100 } = {}) {
   const baseOptions = {
     include: INCLUDE,
     sort: '-field_date',
-    limit: 100,
+    limit,
   };
 
   const extractNodes = (response) => {
@@ -158,8 +158,8 @@ export async function fetchNewsCategories(language) {
   return fetchCategoryTerms(language);
 }
 
-export async function fetchNews(language) {
-  return fetchNewsNodes(language);
+export async function fetchNews(language, options) {
+  return fetchNewsNodes(language, options);
 }
 
 export async function fetchNewsById(id, language) {

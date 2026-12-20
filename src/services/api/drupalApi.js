@@ -3,6 +3,47 @@ import { getDrupalBaseUrl, getDrupalDefaultLanguage, useDrupalApiProxy } from '@
 import { filterNodesByLanguage, nodeMatchesLanguage } from './languageContent.js';
 import { drupalApi } from './axios.config.js';
 
+const JSONAPI_CACHE_TTL_MS = 30 * 1000;
+const jsonApiCache = new Map();
+const jsonApiInflight = new Map();
+
+function serializeCacheParams(params = {}) {
+  return Object.keys(params)
+    .sort()
+    .map((key) => `${key}=${JSON.stringify(params[key])}`)
+    .join('&');
+}
+
+function buildJsonApiCacheKey(path, params) {
+  return `${path}?${serializeCacheParams(params)}`;
+}
+
+async function cachedDrupalGet(path, config = {}) {
+  const key = buildJsonApiCacheKey(path, config.params);
+  const cached = jsonApiCache.get(key);
+
+  if (cached && Date.now() - cached.at < JSONAPI_CACHE_TTL_MS) {
+    return cached.data;
+  }
+
+  if (jsonApiInflight.has(key)) {
+    return jsonApiInflight.get(key);
+  }
+
+  const request = drupalApi
+    .get(path, config)
+    .then((response) => {
+      jsonApiCache.set(key, { at: Date.now(), data: response.data });
+      return response.data;
+    })
+    .finally(() => {
+      jsonApiInflight.delete(key);
+    });
+
+  jsonApiInflight.set(key, request);
+  return request;
+}
+
 /** Next-page href → path for axios (baseURL /api); pathname + search only, no duplicated /api. */
 function resolveJsonApiPageUrl(href) {
   if (!href) return null;
@@ -65,7 +106,7 @@ export async function getNodes(contentType, options = {}) {
     filters['filter[langcode]'] = options.lang;
   }
 
-  const { data } = await drupalApi.get(path, {
+  const data = await cachedDrupalGet(path, {
     params: buildJsonApiParams({ ...options, filters }),
   });
 
@@ -132,8 +173,7 @@ export async function getAllNodes(contentType, options = {}) {
           requestUrl = `${requestUrl}${separator}include=${encodeURIComponent(includeList.join(','))}`;
         }
 
-        const { data } = await drupalApi.get(requestUrl);
-        response = data;
+        response = await cachedDrupalGet(requestUrl);
       }
     } catch (error) {
       throw new Error(
@@ -180,7 +220,7 @@ export async function getNode(contentType, uuid, options = {}) {
     params.include = options.include.join(',');
   }
 
-  const { data } = await drupalApi.get(path, { params });
+  const data = await cachedDrupalGet(path, { params });
 
   if (options.lang && data?.data && !nodeMatchesLanguage(data.data, options.lang)) {
     return { ...data, data: null };
@@ -214,7 +254,7 @@ export async function getTaxonomyTerms(vocabulary, options = {}) {
 
   Object.assign(params, filters);
 
-  const { data } = await drupalApi.get(path, { params });
+  const data = await cachedDrupalGet(path, { params });
 
   if (options.lang && data?.data) {
     const terms = Array.isArray(data.data) ? data.data : [data.data];

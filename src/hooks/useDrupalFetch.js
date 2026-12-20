@@ -10,7 +10,6 @@ export function useDrupalFetch(fetchFn, deps = []) {
     let cancelled = false;
 
     setLoading(true);
-    setData(null);
 
     Promise.resolve(fetchFn(language))
       .then((result) => {

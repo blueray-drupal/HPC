@@ -519,6 +519,58 @@ html[dir='ltr'] .mobile-menu-panel {
   inset-inline-end: auto;
 }
 
+@media (max-width: 767px) {
+  .topbar-inner {
+    gap: 0.5rem;
+    padding: 0.4rem 0.75rem;
+  }
+
+  .topbar-socials {
+    gap: 0.3rem;
+  }
+
+  .topbar-social {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 11px;
+  }
+
+  .topbar-utils {
+    min-width: 0;
+    font-size: 0.8125rem;
+  }
+
+  .topbar-link,
+  .topbar-lang-btn {
+    padding-inline: 0.35rem;
+  }
+
+  .topbar-link span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .topbar-link {
+    position: relative;
+  }
+
+  .topbar-lang {
+    padding-inline: 0.35rem;
+  }
+
+  .topbar-lang-menu {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+  }
+}
+
 @media (min-width: 1024px) {
   .header-nav {
     display: flex;

@@ -9,7 +9,16 @@ import { localizedStaticFallback } from '@/services/api/languageContent.js';
 import { PARTNERS_BY_TAB_FALLBACK } from './partnersSectionData.js';
 import './PartnersSection.css';
 
-const CARDS_PER_SLIDE = 4;
+const DESKTOP_CARDS_PER_SLIDE = 4;
+const TABLET_CARDS_PER_SLIDE = 2;
+const MOBILE_CARDS_PER_SLIDE = 1;
+
+function getCardsPerSlide() {
+  if (typeof window === 'undefined') return DESKTOP_CARDS_PER_SLIDE;
+  if (window.innerWidth <= 767) return MOBILE_CARDS_PER_SLIDE;
+  if (window.innerWidth <= 1023) return TABLET_CARDS_PER_SLIDE;
+  return DESKTOP_CARDS_PER_SLIDE;
+}
 
 async function fetchPartnersData(language) {
   const tabs = getPartnerTabs(language);
@@ -36,6 +45,7 @@ export default function PartnersSection() {
     data?.partnersByTab ?? localizedStaticFallback(language, PARTNERS_BY_TAB_FALLBACK) ?? {};
   const [activeTab, setActiveTab] = useState('institutions');
   const [slideIndex, setSlideIndex] = useState(0);
+  const [cardsPerSlide, setCardsPerSlide] = useState(getCardsPerSlide);
 
   useEffect(() => {
     if (!tabs.some((tab) => tab.id === activeTab)) {
@@ -48,15 +58,25 @@ export default function PartnersSection() {
     [partnersByTab, activeTab],
   );
 
-  const slidesCount = Math.max(1, Math.ceil(items.length / CARDS_PER_SLIDE));
+  const slidesCount = Math.max(1, Math.ceil(items.length / cardsPerSlide));
   const visibleItems = items.slice(
-    slideIndex * CARDS_PER_SLIDE,
-    slideIndex * CARDS_PER_SLIDE + CARDS_PER_SLIDE,
+    slideIndex * cardsPerSlide,
+    slideIndex * cardsPerSlide + cardsPerSlide,
   );
 
   useEffect(() => {
+    const updateCardsPerSlide = () => {
+      setCardsPerSlide(getCardsPerSlide());
+    };
+
+    updateCardsPerSlide();
+    window.addEventListener('resize', updateCardsPerSlide);
+    return () => window.removeEventListener('resize', updateCardsPerSlide);
+  }, []);
+
+  useEffect(() => {
     setSlideIndex(0);
-  }, [activeTab]);
+  }, [activeTab, cardsPerSlide]);
 
   useEffect(() => {
     if (slideIndex > slidesCount - 1) {
