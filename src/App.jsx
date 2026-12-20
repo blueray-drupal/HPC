@@ -13,6 +13,7 @@ import Programs from './pages/programs/Programs.jsx';
 import Media from './pages/media/Media.jsx';
 import NewsDetail from './pages/media/news/NewsDetail/NewsDetail.jsx';
 import MediaBriefingDetail from './pages/media/briefings/MediaBriefingDetail.jsx';
+import MediaBriefingsList from './pages/media/briefings/MediaBriefingsList.jsx';
 import PhotoDetail from './pages/media/photos/PhotoDetail/PhotoDetail.jsx';
 import InternationalDaysList from './pages/media/international-days/InternationalDaysList/InternationalDaysList.jsx';
 import Tenders from './pages/tenders/Tenders.jsx';
@@ -43,6 +44,7 @@ function AppRoutes() {
       <Route path="/programs/:section" element={<Programs />} />
       <Route path="/media" element={<Navigate to="/media/news" replace />} />
       <Route path="/media/news/:id" element={<NewsDetail />} />
+      <Route path="/media/briefings" element={<MediaBriefingsList />} />
       <Route path="/media/briefings/:id" element={<MediaBriefingDetail />} />
       <Route path="/media/photos/:id" element={<PhotoDetail />} />
       <Route path="/media/international-days/list" element={<InternationalDaysList />} />

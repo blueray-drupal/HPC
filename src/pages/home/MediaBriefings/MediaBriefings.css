@@ -126,6 +126,33 @@ html[dir="rtl"] .media-briefings__content *{
   background: var(--color-cyan-33, #008aa9);
 }
 
+.media-briefings__view-all-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.75rem;
+}
+
+.media-briefings__view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border: 1px solid #b8e0ea;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-cyan-33, #008aa9);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.media-briefings__view-all:hover {
+  background: #f0fafc;
+  border-color: var(--color-cyan-33, #008aa9);
+}
+
 @media (max-width: 1023px) {
   .media-briefings {
     padding: 3rem 2rem 4rem;

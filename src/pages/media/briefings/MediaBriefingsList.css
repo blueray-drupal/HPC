@@ -1,0 +1,73 @@
+.media-briefings-list-page {
+  width: 100%;
+  background: #fff;
+  --media-content-max: 1242px;
+  --media-inline-space: max(1.25rem, calc((100vw - var(--media-content-max)) / 2));
+  --about-content-max: var(--media-content-max);
+  --about-inline-space: var(--media-inline-space);
+  font-family: Al-Jazeera-Arabic, system-ui, sans-serif;
+}
+
+.media-briefings-list-page__content {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  width: 100%;
+  max-width: var(--media-content-max);
+  margin-inline: auto;
+  padding: 3rem var(--media-inline-space) 2rem;
+  box-sizing: border-box;
+}
+
+.media-briefings-list-page__title {
+  margin: 0;
+  color: #006182;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: start;
+}
+
+.media-briefings-list-page__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.media-briefings-list-page__empty {
+  margin: 0;
+  padding: 2rem;
+  border-radius: 16px;
+  background: #f7f8fa;
+  color: #64748b;
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.media-briefings-list-page__share-wrap {
+  width: 100%;
+  max-width: var(--media-content-max);
+  margin: 0 auto 4rem;
+  padding-inline: var(--media-inline-space);
+  box-sizing: border-box;
+}
+
+@media (max-width: 1023px) {
+  .media-briefings-list-page__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .media-briefings-list-page__content {
+    padding-block: 2rem 1.5rem;
+  }
+
+  .media-briefings-list-page__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .media-briefings-list-page__share-wrap {
+    margin-bottom: 3rem;
+  }
+}

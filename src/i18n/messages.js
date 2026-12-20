@@ -114,6 +114,7 @@ export const MESSAGES = {
       },
       mediaBriefings: {
         briefingTab: 'الإحاطة',
+        viewAll: 'عرض جميع الإحاطات الإعلامية',
       },
       secretaryMessage: {
         cta: 'اقرأ كلمة الأمين العام',
@@ -129,6 +130,15 @@ export const MESSAGES = {
         dailyIncreaseLabel: 'الزيادة اليومية',
         bannerTitle: 'مؤشرات ديموغرافية',
       },
+    },
+    mediaBriefings: {
+      viewAll: 'عرض جميع الإحاطات الإعلامية',
+      relatedTitle: 'إحاطات إعلامية أخرى',
+      empty: 'لا توجد إحاطات إعلامية حالياً.',
+      backToList: 'الرجوع إلى الإحاطات الإعلامية',
+      prev: 'الإحاطة السابقة',
+      next: 'الإحاطة التالية',
+      share: 'مشاركة الإحاطة',
     },
     news: {
       filtersAria: 'تصفية الأخبار',
@@ -374,6 +384,7 @@ export const MESSAGES = {
       },
       mediaBriefings: {
         briefingTab: 'Briefing',
+        viewAll: 'View all media briefings',
       },
       secretaryMessage: {
         cta: "Read the Secretary-General's message",
@@ -389,6 +400,15 @@ export const MESSAGES = {
         dailyIncreaseLabel: 'Daily increase',
         bannerTitle: 'Demographic indicators',
       },
+    },
+    mediaBriefings: {
+      viewAll: 'View all media briefings',
+      relatedTitle: 'Other media briefings',
+      empty: 'No media briefings are available at the moment.',
+      backToList: 'Back to media briefings',
+      prev: 'Previous briefing',
+      next: 'Next briefing',
+      share: 'Share briefing',
     },
     news: {
       filtersAria: 'Filter news',

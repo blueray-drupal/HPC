@@ -166,12 +166,12 @@ main {
 /*
   RTL buttons/links: icon first in markup → icon on the left, text on the right.
 */
-html[dir="rtl"] :is(.hpc-icon-trailing, .secretary-message__cta, .hero-slider__cta, .media-briefings__cta, .demographic-section__banner-cta) {
+html[dir="rtl"] :is(.hpc-icon-trailing, .secretary-message__cta, .hero-slider__cta, .media-briefings__cta, .media-briefings__view-all, .related-briefings__view-all, .briefing-card__read-more, .demographic-section__banner-cta) {
   flex-direction: row-reverse;
 
 }
 
-html[dir="ltr"] :is(.hpc-icon-trailing, .secretary-message__cta, .hero-slider__cta, .media-briefings__cta, .demographic-section__banner-cta) {
+html[dir="ltr"] :is(.hpc-icon-trailing, .secretary-message__cta, .hero-slider__cta, .media-briefings__cta, .media-briefings__view-all, .related-briefings__view-all, .briefing-card__read-more, .demographic-section__banner-cta) {
   flex-direction: row;
 }
 
