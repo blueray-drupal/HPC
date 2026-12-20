@@ -47,8 +47,18 @@ function formatBriefingDate(isoDate, language = 'ar', { withYear = false } = {})
   return withYear ? `${day} ${monthLabel} ${year}` : `${day} ${monthLabel}`;
 }
 
+function decodeExcerptText(html) {
+  return stripHtml(html)
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function getExcerpt(html, maxLength = 180) {
-  const text = stripHtml(html);
+  const text = decodeExcerptText(html);
   if (text.length <= maxLength) return text;
   return `${text.slice(0, maxLength).trim()}...`;
 }
@@ -77,7 +87,7 @@ async function fetchBriefingNodes(language) {
   const baseOptions = {
     include: INCLUDE,
     sort: '-field_date',
-    limit: 20,
+    limit: 100,
   };
 
   const extractNodes = (response) => {

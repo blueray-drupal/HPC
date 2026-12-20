@@ -102,6 +102,10 @@
   box-sizing: border-box;
 }
 
+.news-detail-page--briefing .news-detail-page__share-wrap {
+  margin-top: 2rem;
+}
+
 .news-detail-page__share-wrap .about-extended__share {
   justify-content: flex-end;
 }

@@ -6,7 +6,9 @@ import { useLanguage } from '@/hooks/useLanguage.js';
 import { fetchMediaBriefingById } from '@/services/api/mediaBriefings.js';
 import { localizedStaticFallback } from '@/services/api/languageContent.js';
 import { buildHeroBreadcrumbs, INNER_HERO_BACKGROUND } from '@/i18n/innerHero.js';
+import { useTranslation } from '@/i18n/useTranslation.js';
 import { getBriefingBody, getBriefingById } from './briefingsData.js';
+import RelatedBriefings from './RelatedBriefings.jsx';
 import '../news/NewsDetail/NewsDetail.css';
 
 function BackArrowIcon() {
@@ -23,6 +25,7 @@ function BackArrowIcon() {
 export default function MediaBriefingDetail() {
   const { id } = useParams();
   const { language } = useLanguage();
+  const { t } = useTranslation();
   const [briefing, setBriefing] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -55,7 +58,7 @@ export default function MediaBriefingDetail() {
       briefing
         ? buildHeroBreadcrumbs(language, [
             { key: 'common.home', to: '/' },
-            { key: 'pages.mediaBriefings' },
+            { key: 'pages.mediaBriefings', to: '/media/briefings' },
             { label: briefing.title },
           ])
         : [],
@@ -113,14 +116,16 @@ export default function MediaBriefingDetail() {
           )}
         </article>
 
-        <Link to="/" className="news-detail__back">
+        <Link to="/media/briefings" className="news-detail__back">
           <BackArrowIcon />
-          <span>رجوع</span>
+          <span>{t('mediaBriefings.backToList')}</span>
         </Link>
       </div>
 
+      <RelatedBriefings currentBriefing={briefing} />
+
       <div className="news-detail-page__share-wrap">
-        <AboutShareBar shareUrl={briefing.link} ariaLabel="مشاركة الإحاطة" />
+        <AboutShareBar shareUrl={briefing.link} ariaLabel={t('mediaBriefings.share')} />
       </div>
     </div>
   );

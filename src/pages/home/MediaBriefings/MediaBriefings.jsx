@@ -21,6 +21,8 @@ function CalendarIcon() {
 }
 
 const AUTO_PLAY_MS = 8000;
+const HOME_BRIEFINGS_LIMIT = 5;
+const BRIEFINGS_LIST_PATH = '/media/briefings';
 
 export default function MediaBriefings() {
   const { language } = useLanguage();
@@ -28,11 +30,13 @@ export default function MediaBriefings() {
   const { data, loading } = useDrupalFetch((lang) =>
     fetchMediaBriefings(lang).catch(() => localizedStaticFallback(lang, MEDIA_BRIEFINGS_FALLBACK) ?? []),
   );
-  const briefings = data?.length
-    ? data
-    : loading
-      ? []
-      : localizedStaticFallback(language, MEDIA_BRIEFINGS_FALLBACK) ?? [];
+  const briefings = (
+    data?.length
+      ? data
+      : loading
+        ? []
+        : localizedStaticFallback(language, MEDIA_BRIEFINGS_FALLBACK) ?? []
+  ).slice(0, HOME_BRIEFINGS_LIMIT);
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
@@ -95,6 +99,13 @@ export default function MediaBriefings() {
           ))}
         </div>
       ) : null}
+
+      <div className="media-briefings__view-all-wrap">
+        <Link to={BRIEFINGS_LIST_PATH} className="media-briefings__view-all hpc-icon-trailing">
+          <ChevronLeft size={18} aria-hidden="true" />
+          <span>{t('home.mediaBriefings.viewAll')}</span>
+        </Link>
+      </div>
     </section>
   );
 }
