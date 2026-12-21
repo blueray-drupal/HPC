@@ -28,7 +28,9 @@ export default function MediaBriefings() {
   const { language } = useLanguage();
   const { t } = useTranslation();
   const { data, loading } = useDrupalFetch((lang) =>
-    fetchMediaBriefings(lang).catch(() => localizedStaticFallback(lang, MEDIA_BRIEFINGS_FALLBACK) ?? []),
+    fetchMediaBriefings(lang, { limit: HOME_BRIEFINGS_LIMIT }).catch(
+      () => localizedStaticFallback(lang, MEDIA_BRIEFINGS_FALLBACK) ?? [],
+    ),
   );
   const briefings = (
     data?.length
@@ -53,7 +55,39 @@ export default function MediaBriefings() {
     return () => window.clearInterval(timer);
   }, [activeIndex, briefings.length]);
 
-  if (loading || !briefings.length) return null;
+  if (loading) {
+    return (
+      <section
+        className="media-briefings"
+        aria-labelledby="media-briefings-title"
+        aria-busy="true"
+      >
+        <h2 id="media-briefings-title" className="media-briefings__heading">
+          {t('pages.mediaBriefings')}
+        </h2>
+
+        <article className="media-briefings__card media-briefings__card--skeleton" aria-hidden="true">
+          <div className="media-briefings__image-wrap">
+            <span className="media-briefings__skeleton media-briefings__skeleton--image" />
+          </div>
+          <div className="media-briefings__content">
+            <span className="media-briefings__skeleton media-briefings__skeleton--date" />
+            <span className="media-briefings__skeleton media-briefings__skeleton--title" />
+            <span className="media-briefings__skeleton media-briefings__skeleton--title media-briefings__skeleton--title-short" />
+            <span className="media-briefings__skeleton media-briefings__skeleton--text" />
+            <span className="media-briefings__skeleton media-briefings__skeleton--text" />
+            <span className="media-briefings__skeleton media-briefings__skeleton--cta" />
+          </div>
+        </article>
+
+        <p className="media-briefings__loading" role="status">
+          {t('common.loading')}
+        </p>
+      </section>
+    );
+  }
+
+  if (!briefings.length) return null;
 
   const item = briefings[activeIndex];
 

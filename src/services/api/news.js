@@ -1,11 +1,30 @@
 import { translate } from '@/i18n/useTranslation.js';
 import { stripHtml } from '@/lib/drupal.js';
-import { getNode, getNodes, getTaxonomyTerms } from './drupalApi.js';
+import { getNode, getNodes, getTaxonomyTerms, JSONAPI_CACHE_UPDATED_EVENT } from './drupalApi.js';
 import { resolveNodeImageUrl, resolveTaxonomyTerm } from './jsonApiHelpers.js';
 
 const CONTENT_TYPE = 'news';
 const CATEGORY_VOCABULARY = 'news_category';
 const INCLUDE = ['field_image', 'field_image.field_media_image', 'field_news_category'];
+const PAGE_SIZE = 50;
+const PARALLEL_PAGE_COUNT = 5;
+
+const newsCache = new Map();
+const newsInflight = new Map();
+
+function newsCacheKey(language) {
+  return language || 'all';
+}
+
+export function peekNewsCache(language) {
+  return newsCache.get(newsCacheKey(language));
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener(JSONAPI_CACHE_UPDATED_EVENT, () => {
+    newsCache.clear();
+  });
+}
 
 const ARABIC_MONTHS = [
   'كانون الثاني',
@@ -123,35 +142,156 @@ async function fetchCategoryTerms(language) {
   return extractTerms(response);
 }
 
-async function fetchNewsNodes(language, { limit = 100 } = {}) {
-  const baseOptions = {
+function extractNewsItems(response, language) {
+  const nodes = Array.isArray(response?.data) ? response.data : response?.data ? [response.data] : [];
+  const included = response?.included || [];
+  return nodes.map((node) => mapNewsNode(node, included, language)).filter((item) => item.title);
+}
+
+function mergeNewsPage(nodesById, includedByKey, response) {
+  const nodes = Array.isArray(response?.data) ? response.data : response?.data ? [response.data] : [];
+
+  for (const node of nodes) {
+    if (node?.id) nodesById.set(node.id, node);
+  }
+
+  for (const item of response?.included || []) {
+    if (item?.type && item?.id) includedByKey.set(`${item.type}:${item.id}`, item);
+  }
+}
+
+async function fetchNewsPage(language, offset, limit = PAGE_SIZE) {
+  const filters = {};
+
+  if (language) {
+    filters['filter[langcode]'] = language;
+  }
+
+  if (offset) {
+    filters['page[offset]'] = offset;
+  }
+
+  return getNodes(CONTENT_TYPE, {
     include: INCLUDE,
     sort: '-field_date',
     limit,
-  };
+    lang: language,
+    filters,
+  });
+}
 
-  const extractNodes = (response) => {
-    const nodes = Array.isArray(response?.data) ? response.data : response?.data ? [response.data] : [];
-    const included = response?.included || [];
-    return nodes.map((node) => mapNewsNode(node, included, language)).filter((item) => item.title);
-  };
-
+async function fetchNewsNodes(language, { limit = PAGE_SIZE } = {}) {
   if (language) {
-    const localized = await getNodes(CONTENT_TYPE, {
-      ...baseOptions,
-      lang: language,
-      filters: { 'filter[langcode]': language },
-    });
-    const localizedItems = extractNodes(localized);
+    const localized = await fetchNewsPage(language, 0, limit);
+    const localizedItems = extractNewsItems(localized, language);
     if (localizedItems.length) return localizedItems;
   }
 
   const response = await getNodes(CONTENT_TYPE, {
-    ...baseOptions,
+    include: INCLUDE,
+    sort: '-field_date',
+    limit,
     lang: language,
   });
 
-  return extractNodes(response);
+  return extractNewsItems(response, language);
+}
+
+async function loadAllNewsNodes(language, { onUpdate } = {}) {
+  const nodesById = new Map();
+  const includedByKey = new Map();
+
+  const firstPage = await fetchNewsPage(language, 0);
+  mergeNewsPage(nodesById, includedByKey, firstPage);
+
+  const firstItems = extractNewsItems(
+    { data: [...nodesById.values()], included: [...includedByKey.values()] },
+    language,
+  );
+  onUpdate?.(firstItems);
+
+  if (!firstPage?.links?.next?.href) {
+    return firstItems;
+  }
+
+  let offset = PAGE_SIZE;
+  let reachedEnd = false;
+  let waveIndex = 0;
+
+  while (!reachedEnd) {
+    if (waveIndex >= 100) {
+      throw new Error('JSON:API pagination exceeded safe page limit');
+    }
+
+    waveIndex += 1;
+
+    const offsets = Array.from({ length: PARALLEL_PAGE_COUNT }, (_, index) => offset + index * PAGE_SIZE);
+    const pages = await Promise.all(offsets.map((pageOffset) => fetchNewsPage(language, pageOffset)));
+
+    for (const page of pages) {
+      mergeNewsPage(nodesById, includedByKey, page);
+    }
+
+    const mappedItems = extractNewsItems(
+      { data: [...nodesById.values()], included: [...includedByKey.values()] },
+      language,
+    );
+    onUpdate?.(mappedItems);
+
+    const lastPage = pages[pages.length - 1];
+    if (!lastPage?.links?.next?.href) {
+      reachedEnd = true;
+    }
+
+    offset += PARALLEL_PAGE_COUNT * PAGE_SIZE;
+  }
+
+  return extractNewsItems(
+    { data: [...nodesById.values()], included: [...includedByKey.values()] },
+    language,
+  );
+}
+
+async function fetchAllNews(language, { onUpdate } = {}) {
+  const key = newsCacheKey(language);
+  const cached = newsCache.get(key);
+
+  if (cached) {
+    onUpdate?.(cached);
+    return cached;
+  }
+
+  const inflight = newsInflight.get(key);
+  if (inflight) {
+    const items = await inflight;
+    onUpdate?.(items);
+    return items;
+  }
+
+  const request = (async () => {
+    try {
+      let items = await loadAllNewsNodes(language, { onUpdate });
+
+      if (!items.length && language) {
+        const fallbackResponse = await getNodes(CONTENT_TYPE, {
+          include: INCLUDE,
+          sort: '-field_date',
+          limit: PAGE_SIZE,
+          lang: language,
+        });
+        items = extractNewsItems(fallbackResponse, language);
+        onUpdate?.(items);
+      }
+
+      newsCache.set(key, items);
+      return items;
+    } finally {
+      newsInflight.delete(key);
+    }
+  })();
+
+  newsInflight.set(key, request);
+  return request;
 }
 
 export async function fetchNewsCategories(language) {
@@ -159,7 +299,11 @@ export async function fetchNewsCategories(language) {
 }
 
 export async function fetchNews(language, options) {
-  return fetchNewsNodes(language, options);
+  if (options?.limit != null) {
+    return fetchNewsNodes(language, options);
+  }
+
+  return fetchAllNews(language, options);
 }
 
 export async function fetchNewsById(id, language) {
@@ -178,6 +322,7 @@ export async function fetchNewsById(id, language) {
     // fall through to list lookup
   }
 
-  const items = await fetchNewsNodes(language);
+  const cached = peekNewsCache(language);
+  const items = cached?.length ? cached : await fetchAllNews(language);
   return items.find((item) => item.id === id || String(item.nid) === String(id)) ?? null;
 }

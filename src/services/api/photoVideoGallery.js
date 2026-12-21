@@ -1,4 +1,4 @@
-import { getNode, getNodes } from './drupalApi.js';
+import { getNode, getNodes, JSONAPI_CACHE_UPDATED_EVENT } from './drupalApi.js';
 import { localizedStaticFallback } from './languageContent.js';
 import {
   resolveNodeImageUrl,
@@ -7,6 +7,29 @@ import {
 } from './jsonApiHelpers.js';
 
 const CONTENT_TYPE = 'photo_and_video_gallery';
+const PAGE_SIZE = 50;
+const PARALLEL_PAGE_COUNT = 2;
+
+const galleryCache = new Map();
+const galleryInflight = new Map();
+
+function galleryCacheKey(language) {
+  return language || 'all';
+}
+
+export function peekPhotoGalleryCache(language) {
+  return galleryCache.get(galleryCacheKey(language))?.photos;
+}
+
+export function peekVideoGalleryCache(language) {
+  return galleryCache.get(galleryCacheKey(language))?.videos;
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener(JSONAPI_CACHE_UPDATED_EVENT, () => {
+    galleryCache.clear();
+  });
+}
 const INCLUDE = [
   'field_images',
   'field_images.field_media_image',
@@ -110,39 +133,120 @@ export function mapVideoGalleryNode(node, included = []) {
   };
 }
 
-async function fetchGalleryNodes(language) {
-  const baseOptions = {
-    include: INCLUDE,
-    sort: '-created',
-    limit: 100,
-  };
+function extractGalleryNodes(response) {
+  const nodes = Array.isArray(response?.data) ? response.data : response?.data ? [response.data] : [];
+  const included = response?.included || [];
+  return { nodes, included };
+}
 
-  const extractNodes = (response) => {
-    const nodes = Array.isArray(response?.data) ? response.data : response?.data ? [response.data] : [];
-    const included = response?.included || [];
-    return { nodes, included };
-  };
+function mergeGalleryPage(nodesById, includedByKey, response) {
+  const { nodes, included } = extractGalleryNodes(response);
+
+  for (const node of nodes) {
+    if (node?.id) nodesById.set(node.id, node);
+  }
+
+  for (const item of included) {
+    if (item?.type && item?.id) includedByKey.set(`${item.type}:${item.id}`, item);
+  }
+}
+
+async function fetchGalleryPage(language, offset) {
+  const filters = {};
 
   if (language) {
+    filters['filter[langcode]'] = language;
+  }
+
+  if (offset) {
+    filters['page[offset]'] = offset;
+  }
+
+  return getNodes(CONTENT_TYPE, {
+    include: INCLUDE,
+    sort: '-created',
+    limit: PAGE_SIZE,
+    lang: language,
+    filters,
+  });
+}
+
+async function loadAllGalleryNodes(language) {
+  const nodesById = new Map();
+  const includedByKey = new Map();
+  let offset = 0;
+  let reachedEnd = false;
+  let waveIndex = 0;
+
+  while (!reachedEnd) {
+    if (waveIndex >= 100) {
+      throw new Error('JSON:API pagination exceeded safe page limit');
+    }
+
+    waveIndex += 1;
+
+    const offsets = Array.from({ length: PARALLEL_PAGE_COUNT }, (_, index) => offset + index * PAGE_SIZE);
+    const pages = await Promise.all(offsets.map((pageOffset) => fetchGalleryPage(language, pageOffset)));
+
+    for (const page of pages) {
+      mergeGalleryPage(nodesById, includedByKey, page);
+    }
+
+    const lastPage = pages[pages.length - 1];
+    if (!lastPage?.links?.next?.href) {
+      reachedEnd = true;
+    }
+
+    offset += PARALLEL_PAGE_COUNT * PAGE_SIZE;
+  }
+
+  return {
+    nodes: [...nodesById.values()],
+    included: [...includedByKey.values()],
+  };
+}
+
+async function fetchGalleryNodes(language) {
+  if (language) {
     try {
-      const localized = await getNodes(CONTENT_TYPE, {
-        ...baseOptions,
-        lang: language,
-        filters: { 'filter[langcode]': language },
-      });
-      const localizedResult = extractNodes(localized);
-      if (localizedResult.nodes.length) return localizedResult;
+      const localized = await loadAllGalleryNodes(language);
+      if (localized.nodes.length) return localized;
     } catch {
       // fall through to default language fetch
     }
   }
 
   const response = await getNodes(CONTENT_TYPE, {
-    ...baseOptions,
+    include: INCLUDE,
+    sort: '-created',
+    limit: PAGE_SIZE,
     lang: language,
   });
 
-  return extractNodes(response);
+  return extractGalleryNodes(response);
+}
+
+async function fetchGalleryCollections(language) {
+  const key = galleryCacheKey(language);
+  const cached = galleryCache.get(key);
+  if (cached) return cached;
+
+  const inflight = galleryInflight.get(key);
+  if (inflight) return inflight;
+
+  const request = (async () => {
+    try {
+      const { nodes, included } = await fetchGalleryNodes(language);
+      const collections = splitGalleryItems(nodes, included);
+      galleryCache.set(key, collections);
+      return collections;
+    } finally {
+      galleryInflight.delete(key);
+    }
+  })();
+
+  galleryInflight.set(key, request);
+  return request;
 }
 
 function splitGalleryItems(nodes, included) {
@@ -188,8 +292,7 @@ export async function fetchPhotoGallery(language, fallbackItems = []) {
   const fallback = localizedStaticFallback(language, fallbackItems) ?? [];
 
   try {
-    const { nodes, included } = await fetchGalleryNodes(language);
-    const { photos } = splitGalleryItems(nodes, included);
+    const { photos } = await fetchGalleryCollections(language);
     return photos.length ? photos : fallback;
   } catch {
     return fallback;
@@ -200,8 +303,7 @@ export async function fetchVideoGallery(language, fallbackItems = []) {
   const fallback = localizedStaticFallback(language, fallbackItems) ?? [];
 
   try {
-    const { nodes, included } = await fetchGalleryNodes(language);
-    const { videos } = splitGalleryItems(nodes, included);
+    const { videos } = await fetchGalleryCollections(language);
     return videos.length ? videos : fallback;
   } catch {
     return fallback;

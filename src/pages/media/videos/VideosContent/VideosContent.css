@@ -44,6 +44,19 @@
   background: #d6d6d6;
 }
 
+.videos-content__loading-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.videos-content__loading {
+  margin: 0;
+  color: #64748b;
+  text-align: center;
+  font-size: 0.9375rem;
+}
+
 @media (max-width: 767px) {
   .videos-content {
     padding-block: 2rem 3rem;

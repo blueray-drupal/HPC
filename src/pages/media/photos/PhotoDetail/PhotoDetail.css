@@ -4,6 +4,46 @@
   font-family: Al-Jazeera-Arabic, system-ui, sans-serif;
 }
 
+.photo-detail-page__skeleton {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #eef2f5 0%, #f7f9fb 45%, #eef2f5 100%);
+  background-size: 200% 100%;
+  animation: photo-detail-skeleton 1.2s ease-in-out infinite;
+}
+
+.photo-detail-page__skeleton--tag {
+  width: 110px;
+  height: 24px;
+  border-radius: 999px;
+}
+
+.photo-detail-page__skeleton--title {
+  width: min(480px, 90%);
+  height: 32px;
+}
+
+.photo-detail-page__skeleton--image {
+  width: 100%;
+  height: 420px;
+}
+
+.photo-detail-page__loading {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.9375rem;
+}
+
+@keyframes photo-detail-skeleton {
+  0% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: -100% 0;
+  }
+}
+
 .photo-detail-page__content {
   display: flex;
   flex-direction: column;

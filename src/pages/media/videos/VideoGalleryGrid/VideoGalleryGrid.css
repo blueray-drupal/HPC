@@ -109,6 +109,35 @@
   overflow: hidden;
 }
 
+.video-gallery-grid__skeleton {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #eef2f5 0%, #f7f9fb 45%, #eef2f5 100%);
+  background-size: 200% 100%;
+  animation: video-gallery-grid-skeleton 1.2s ease-in-out infinite;
+}
+
+.video-gallery-grid__skeleton--image {
+  width: 100%;
+  aspect-ratio: 588 / 330;
+  border-radius: 0;
+}
+
+.video-gallery-grid__skeleton--title {
+  width: 78%;
+  height: 18px;
+}
+
+@keyframes video-gallery-grid-skeleton {
+  0% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: -100% 0;
+  }
+}
+
 .video-gallery-grid__empty {
   grid-column: 1 / -1;
   margin: 0;

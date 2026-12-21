@@ -2,6 +2,22 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n/useTranslation.js';
 import './PhotoGalleryGrid.css';
 
+export function PhotoGalleryGridSkeleton({ count = 8 }) {
+  return (
+    <div className="photo-gallery-grid" aria-hidden="true">
+      {Array.from({ length: count }, (_, index) => (
+        <article key={index} className="photo-gallery-grid__card photo-gallery-grid__card--skeleton">
+          <span className="photo-gallery-grid__skeleton photo-gallery-grid__skeleton--image" />
+          <div className="photo-gallery-grid__body">
+            <span className="photo-gallery-grid__skeleton photo-gallery-grid__skeleton--title" />
+            <span className="photo-gallery-grid__skeleton photo-gallery-grid__skeleton--button" />
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
 export default function PhotoGalleryGrid({ items }) {
   const { t } = useTranslation();
 

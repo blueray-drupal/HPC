@@ -1,20 +1,17 @@
 import { useLanguage } from '@/hooks/useLanguage.js';
-import { useDrupalFetch } from '@/hooks/useDrupalFetch.js';
+import { useTranslation } from '@/i18n/useTranslation.js';
 import { getMediaSectionTitle } from '@/i18n/navigation.js';
-import { fetchPhotoGallery } from '@/services/api/photoVideoGallery.js';
-import { localizedStaticFallback } from '@/services/api/languageContent.js';
 import { MediaSectionHeaderIcon } from '../../MediaTabs/MediaTabIcons.jsx';
-import PhotoGalleryGrid from '../PhotoGalleryGrid/PhotoGalleryGrid.jsx';
+import PhotoGalleryGrid, { PhotoGalleryGridSkeleton } from '../PhotoGalleryGrid/PhotoGalleryGrid.jsx';
+import { useMediaGallery } from '../../useMediaGallery.js';
 import { PHOTO_GALLERY_ITEMS } from '../photosListData.js';
 import './PhotosContent.css';
 
 export default function PhotosContent() {
   const { language } = useLanguage();
+  const { t } = useTranslation();
   const sectionTitle = getMediaSectionTitle(language, 'photos');
-  const { data, loading } = useDrupalFetch((lang) =>
-    fetchPhotoGallery(lang, localizedStaticFallback(lang, PHOTO_GALLERY_ITEMS) ?? []),
-  );
-  const items = data ?? localizedStaticFallback(language, PHOTO_GALLERY_ITEMS) ?? [];
+  const { items, loading } = useMediaGallery('photos', PHOTO_GALLERY_ITEMS);
 
   return (
     <section className="photos-content" aria-labelledby="photos-section-title">
@@ -29,7 +26,16 @@ export default function PhotosContent() {
           <span className="photos-content__header-line" aria-hidden="true" />
         </header>
 
-        {!loading ? <PhotoGalleryGrid items={items} /> : null}
+        {loading ? (
+          <div className="photos-content__loading-wrap" aria-busy="true">
+            <PhotoGalleryGridSkeleton />
+            <p className="photos-content__loading" role="status">
+              {t('common.loading')}
+            </p>
+          </div>
+        ) : (
+          <PhotoGalleryGrid items={items} />
+        )}
       </div>
     </section>
   );

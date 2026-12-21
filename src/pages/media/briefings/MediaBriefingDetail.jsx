@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import AboutShareBar from '../../about-us/AboutShareBar/AboutShareBar.jsx';
 import InnerHero from '../../about-us/InnerHero/InnerHero.jsx';
+import { useDrupalFetch } from '@/hooks/useDrupalFetch.js';
 import { useLanguage } from '@/hooks/useLanguage.js';
 import { fetchMediaBriefingById } from '@/services/api/mediaBriefings.js';
 import { localizedStaticFallback } from '@/services/api/languageContent.js';
@@ -26,32 +27,16 @@ export default function MediaBriefingDetail() {
   const { id } = useParams();
   const { language } = useLanguage();
   const { t } = useTranslation();
-  const [briefing, setBriefing] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { data: briefing, loading } = useDrupalFetch(async (lang) => {
+    const staticBriefing = localizedStaticFallback(lang, getBriefingById(id));
 
-  useEffect(() => {
-    let cancelled = false;
-
-    setLoading(true);
-
-    const staticBriefing = localizedStaticFallback(language, getBriefingById(id));
-
-    fetchMediaBriefingById(id, language)
-      .then((item) => {
-        if (cancelled) return;
-        setBriefing(item || staticBriefing);
-      })
-      .catch(() => {
-        if (!cancelled) setBriefing(staticBriefing);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [id, language]);
+    try {
+      const item = await fetchMediaBriefingById(id, lang);
+      return item || staticBriefing;
+    } catch {
+      return staticBriefing;
+    }
+  }, [id]);
 
   const heroBreadcrumbs = useMemo(
     () =>
@@ -66,7 +51,31 @@ export default function MediaBriefingDetail() {
   );
 
   if (loading) {
-    return null;
+    return (
+      <div className="news-detail-page news-detail-page--briefing" aria-busy="true">
+        <InnerHero
+          title={t('pages.mediaBriefings')}
+          breadcrumbs={buildHeroBreadcrumbs(language, [
+            { key: 'common.home', to: '/' },
+            { key: 'pages.mediaBriefings', to: '/media/briefings' },
+          ])}
+          backgroundImage={INNER_HERO_BACKGROUND}
+        />
+        <div className="news-detail-page__content">
+          <article className="news-detail__box">
+            <span className="news-detail-page__skeleton news-detail-page__skeleton--meta" />
+            <span className="news-detail-page__skeleton news-detail-page__skeleton--title" />
+            <span className="news-detail-page__skeleton news-detail-page__skeleton--image" />
+            <span className="news-detail-page__skeleton news-detail-page__skeleton--text" />
+            <span className="news-detail-page__skeleton news-detail-page__skeleton--text" />
+            <span className="news-detail-page__skeleton news-detail-page__skeleton--text news-detail-page__skeleton--text-short" />
+            <p className="news-detail-page__loading" role="status">
+              {t('common.loading')}
+            </p>
+          </article>
+        </div>
+      </div>
+    );
   }
 
   if (!briefing) {

@@ -3,7 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { useDrupalFetch } from '@/hooks/useDrupalFetch.js';
 import { useLanguage } from '@/hooks/useLanguage.js';
 import { buildHeroBreadcrumbs, INNER_HERO_BACKGROUND } from '@/i18n/innerHero.js';
-import { translate } from '@/i18n/useTranslation.js';
+import { translate, useTranslation } from '@/i18n/useTranslation.js';
 import { fetchPhotoGalleryItem } from '@/services/api/photoVideoGallery.js';
 import { localizedStaticFallback } from '@/services/api/languageContent.js';
 import AboutShareBar from '../../../about-us/AboutShareBar/AboutShareBar.jsx';
@@ -26,6 +26,7 @@ function BackArrowIcon() {
 export default function PhotoDetail() {
   const { id } = useParams();
   const { language } = useLanguage();
+  const { t } = useTranslation();
   const fallbackAlbum = useMemo(
     () => localizedStaticFallback(language, getPhotoById(id)),
     [id, language],
@@ -51,7 +52,29 @@ export default function PhotoDetail() {
   );
 
   if (loading) {
-    return null;
+    return (
+      <div className="photo-detail-page" aria-busy="true">
+        <InnerHero
+          title={heroTitle}
+          breadcrumbs={buildHeroBreadcrumbs(language, [
+            { key: 'common.home', to: '/' },
+            { key: 'nav.media', to: '/media/photos' },
+            { key: 'nav.mediaPhotos', to: '/media/photos' },
+          ])}
+          backgroundImage={INNER_HERO_BACKGROUND}
+        />
+        <div className="photo-detail-page__content">
+          <article className="photo-detail__box">
+            <span className="photo-detail-page__skeleton photo-detail-page__skeleton--tag" />
+            <span className="photo-detail-page__skeleton photo-detail-page__skeleton--title" />
+            <span className="photo-detail-page__skeleton photo-detail-page__skeleton--image" />
+            <p className="photo-detail-page__loading" role="status">
+              {t('common.loading')}
+            </p>
+          </article>
+        </div>
+      </div>
+    );
   }
 
   if (!resolvedAlbum) {

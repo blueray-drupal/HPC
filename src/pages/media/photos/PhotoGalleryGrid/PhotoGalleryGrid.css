@@ -97,6 +97,42 @@
   outline-offset: 2px;
 }
 
+.photo-gallery-grid__skeleton {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #eef2f5 0%, #f7f9fb 45%, #eef2f5 100%);
+  background-size: 200% 100%;
+  animation: photo-gallery-grid-skeleton 1.2s ease-in-out infinite;
+}
+
+.photo-gallery-grid__skeleton--image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 0;
+}
+
+.photo-gallery-grid__skeleton--title {
+  width: 80%;
+  height: 18px;
+  margin-inline: auto;
+}
+
+.photo-gallery-grid__skeleton--button {
+  width: 100%;
+  height: 36px;
+  margin-top: auto;
+}
+
+@keyframes photo-gallery-grid-skeleton {
+  0% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: -100% 0;
+  }
+}
+
 .photo-gallery-grid__empty {
   grid-column: 1 / -1;
   margin: 0;

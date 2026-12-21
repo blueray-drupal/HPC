@@ -16,8 +16,14 @@
   margin-inline: auto;
 }
 
+.publication-category-content__loading-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
 .publication-category-content__loading {
-  margin: 2rem 0 3rem;
+  margin: 0 0 1rem;
   color: #64748b;
   font-family: Al-Jazeera-Arabic, system-ui, sans-serif;
   font-size: 1rem;

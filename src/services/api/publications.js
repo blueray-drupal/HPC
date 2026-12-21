@@ -1,4 +1,4 @@
-import { getAllNodes } from './drupalApi.js';
+import { getNodes, JSONAPI_CACHE_UPDATED_EVENT } from './drupalApi.js';
 
 import { resolveNodeFileField, resolveNodeImageUrl } from './jsonApiHelpers.js';
 
@@ -11,6 +11,8 @@ const INCLUDE = ['field_document', 'field_image', 'field_image.field_media_image
 const DEFAULT_COVER = '/publications/cover-placeholder.svg';
 
 const PAGE_SIZE = 50;
+
+const PARALLEL_PAGE_COUNT = 5;
 
 const ALL_PUBLICATIONS_CACHE_KEY = '__all__';
 
@@ -314,9 +316,41 @@ function mapPublicationResponse(response, expectedCategorySlug = null) {
 
 
 
-async function loadPublicationNodes(language) {
+function mergePublicationPage(nodesById, includedByKey, response) {
 
-  const filters = {};
+  const nodes = Array.isArray(response?.data) ? response.data : response?.data ? [response.data] : [];
+
+  for (const node of nodes) {
+
+    if (node?.id) nodesById.set(node.id, node);
+
+  }
+
+
+
+  for (const item of response?.included || []) {
+
+    if (item?.type && item?.id) includedByKey.set(`${item.type}:${item.id}`, item);
+
+  }
+
+
+
+  return nodes.length;
+
+}
+
+
+
+async function fetchPublicationPage(language, offset) {
+
+  const filters = {
+
+    'page[offset]': offset,
+
+  };
+
+
 
   if (language) {
 
@@ -326,7 +360,7 @@ async function loadPublicationNodes(language) {
 
 
 
-  return getAllNodes(CONTENT_TYPE, {
+  return getNodes(CONTENT_TYPE, {
 
     include: INCLUDE,
 
@@ -344,19 +378,76 @@ async function loadPublicationNodes(language) {
 
 
 
-async function fetchAllPublicationsForLanguage(language) {
+async function loadPublicationNodes(language) {
 
-  const key = cacheKey(language, ALL_PUBLICATIONS_CACHE_KEY);
+  const nodesById = new Map();
 
-  const cached = publicationCache.get(key);
+  const includedByKey = new Map();
 
-  if (cached) {
+  let offset = 0;
 
-    return cached;
+  let reachedEnd = false;
+
+  let waveIndex = 0;
+
+
+
+  while (!reachedEnd) {
+
+    if (waveIndex >= 100) {
+
+      throw new Error('JSON:API pagination exceeded safe page limit');
+
+    }
+
+    waveIndex += 1;
+
+
+    const offsets = Array.from({ length: PARALLEL_PAGE_COUNT }, (_, index) => offset + index * PAGE_SIZE);
+
+    const pages = await Promise.all(offsets.map((pageOffset) => fetchPublicationPage(language, pageOffset)));
+
+
+
+    for (const page of pages) {
+
+      mergePublicationPage(nodesById, includedByKey, page);
+
+    }
+
+
+
+    const lastPage = pages[pages.length - 1];
+
+    if (!lastPage?.links?.next?.href) {
+
+      reachedEnd = true;
+
+    }
+
+
+
+    offset += PARALLEL_PAGE_COUNT * PAGE_SIZE;
 
   }
 
 
+
+  return {
+
+    data: [...nodesById.values()],
+
+    included: [...includedByKey.values()],
+
+  };
+
+}
+
+
+
+async function fetchAllPublicationsForLanguage(language) {
+
+  const key = cacheKey(language, ALL_PUBLICATIONS_CACHE_KEY);
 
   const inflight = publicationsInflight.get(key);
 
@@ -370,15 +461,21 @@ async function fetchAllPublicationsForLanguage(language) {
 
   const request = (async () => {
 
-    const response = await loadPublicationNodes(language);
+    try {
 
-    const items = mapPublicationResponse(response, null);
+      const response = await loadPublicationNodes(language);
 
-    publicationCache.set(key, items);
+      const items = mapPublicationResponse(response, null);
 
-    publicationsInflight.delete(key);
+      publicationCache.set(key, items);
 
-    return items;
+      return items;
+
+    } finally {
+
+      publicationsInflight.delete(key);
+
+    }
 
   })();
 
@@ -387,6 +484,18 @@ async function fetchAllPublicationsForLanguage(language) {
   publicationsInflight.set(key, request);
 
   return request;
+
+}
+
+
+
+if (typeof window !== 'undefined') {
+
+  window.addEventListener(JSONAPI_CACHE_UPDATED_EVENT, () => {
+
+    publicationCache.clear();
+
+  });
 
 }
 

@@ -118,6 +118,60 @@
   color: #158a96;
 }
 
+.publication-card--skeleton {
+  pointer-events: none;
+}
+
+.publication-card__skeleton {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #eef2f5 0%, #f7f9fb 45%, #eef2f5 100%);
+  background-size: 200% 100%;
+  animation: publication-card-skeleton 1.2s ease-in-out infinite;
+}
+
+.publication-card__skeleton--cover {
+  width: 230px;
+  max-width: 100%;
+  height: 281.59px;
+  border-radius: 6px;
+}
+
+.publication-card__skeleton--year {
+  width: 88px;
+  height: 24px;
+  margin-bottom: 0.75rem;
+  border-radius: 999px;
+}
+
+.publication-card__skeleton--title {
+  width: 100%;
+  height: 16px;
+  margin-bottom: 0.65rem;
+}
+
+.publication-card__skeleton--title-short {
+  width: 72%;
+  margin-bottom: 1.25rem;
+}
+
+.publication-card__skeleton--download {
+  width: 100%;
+  height: 44px;
+  margin-top: auto;
+  border-radius: 14px;
+}
+
+@keyframes publication-card-skeleton {
+  0% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: -100% 0;
+  }
+}
+
 .publications-grid__empty {
   grid-column: 1 / -1;
   padding: 3rem 1rem;
@@ -147,6 +201,12 @@
   .publication-card__cover {
     width: min(230px, 100%);
     height: auto;
+  }
+
+  .publication-card__skeleton--cover {
+    width: min(230px, 100%);
+    height: auto;
+    aspect-ratio: 107 / 131;
   }
 
   .publication-card__body {

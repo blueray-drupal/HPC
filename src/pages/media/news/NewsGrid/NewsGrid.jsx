@@ -24,6 +24,24 @@ function CalendarIcon() {
   );
 }
 
+export function NewsGridSkeleton({ count = 9 }) {
+  return (
+    <div className="news-grid" aria-hidden="true">
+      {Array.from({ length: count }, (_, index) => (
+        <article key={index} className="news-grid__card news-grid__card--skeleton">
+          <span className="news-grid__skeleton news-grid__skeleton--image" />
+          <div className="news-grid__body">
+            <span className="news-grid__skeleton news-grid__skeleton--title" />
+            <span className="news-grid__skeleton news-grid__skeleton--title news-grid__skeleton--title-short" />
+            <span className="news-grid__skeleton news-grid__skeleton--text" />
+            <span className="news-grid__skeleton news-grid__skeleton--text" />
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
 export default function NewsGrid({ items }) {
   const { t } = useTranslation();
 

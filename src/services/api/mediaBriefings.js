@@ -83,11 +83,11 @@ export function mapMediaBriefingNode(node, included = [], language = 'ar') {
   };
 }
 
-async function fetchBriefingNodes(language) {
+async function fetchBriefingNodes(language, { limit = 100 } = {}) {
   const baseOptions = {
     include: INCLUDE,
     sort: '-field_date',
-    limit: 100,
+    limit,
   };
 
   const extractNodes = (response) => {
@@ -116,8 +116,8 @@ async function fetchBriefingNodes(language) {
   return extractNodes(response);
 }
 
-export async function fetchMediaBriefings(language) {
-  return fetchBriefingNodes(language);
+export async function fetchMediaBriefings(language, options) {
+  return fetchBriefingNodes(language, options);
 }
 
 export async function fetchMediaBriefingById(id, language) {
