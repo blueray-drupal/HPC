@@ -63,25 +63,37 @@ export default function MediaBriefingsList() {
       <div className="media-briefings-list-page__content">
         <h2 className="media-briefings-list-page__title">{t('pages.mediaBriefings')}</h2>
 
-        {!loading ? (
-          briefings.length ? (
-            <>
-              <div className="media-briefings-list-page__grid">
-                {pageItems.map((item) => (
-                  <BriefingCard key={item.id} item={item} />
-                ))}
-              </div>
+        {loading ? (
+          <div className="media-briefings-list-page__grid" aria-busy="true">
+            {Array.from({ length: 6 }, (_, index) => (
+              <article key={index} className="media-briefings-list-page__skeleton-card" aria-hidden="true">
+                <span className="media-briefings-list-page__skeleton media-briefings-list-page__skeleton--image" />
+                <span className="media-briefings-list-page__skeleton media-briefings-list-page__skeleton--date" />
+                <span className="media-briefings-list-page__skeleton media-briefings-list-page__skeleton--title" />
+                <span className="media-briefings-list-page__skeleton media-briefings-list-page__skeleton--text" />
+              </article>
+            ))}
+            <p className="media-briefings-list-page__loading" role="status">
+              {t('common.loading')}
+            </p>
+          </div>
+        ) : briefings.length ? (
+          <>
+            <div className="media-briefings-list-page__grid">
+              {pageItems.map((item) => (
+                <BriefingCard key={item.id} item={item} />
+              ))}
+            </div>
 
-              <PublicationsPagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={setCurrentPage}
-              />
-            </>
-          ) : (
-            <p className="media-briefings-list-page__empty">{t('mediaBriefings.empty')}</p>
-          )
-        ) : null}
+            <PublicationsPagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+            />
+          </>
+        ) : (
+          <p className="media-briefings-list-page__empty">{t('mediaBriefings.empty')}</p>
+        )}
       </div>
 
       <div className="media-briefings-list-page__share-wrap">

@@ -1,9 +1,5 @@
 import { useMemo } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
-import { useDrupalFetch } from '@/hooks/useDrupalFetch.js';
-import { fetchAboutUsSections } from '@/services/api/aboutUs.js';
-import { fetchSecretaryMessage } from '@/services/api/secretaryMessage.js';
-import { mergeSecretaryAboutSection } from '@/services/api/secretaryMessageContent.js';
 import { localizedStaticFallback } from '@/services/api/languageContent.js';
 import { useLanguage } from '@/hooks/useLanguage.js';
 import { getAboutTabs } from '@/i18n/navigation.js';
@@ -15,6 +11,8 @@ import {
 import InnerHero from './InnerHero/InnerHero.jsx';
 import AboutTabs from './AboutTabs/AboutTabs.jsx';
 import AboutContent from './AboutContent/AboutContent.jsx';
+import AboutContentSkeleton from './AboutContent/AboutContentSkeleton.jsx';
+import { useAboutUs } from './useAboutUs.js';
 import './AboutUs.css';
 
 export default function AboutUs() {
@@ -22,14 +20,7 @@ export default function AboutUs() {
   const { language } = useLanguage();
   const hero = useMemo(() => getSimpleInnerHeroMeta(language, 'about.pageTitle'), [language]);
   const aboutTabs = getAboutTabs(language);
-  const { data, loading } = useDrupalFetch(async (lang) => {
-    const fallback = localizedStaticFallback(lang, ABOUT_SECTIONS) ?? {};
-    const [sections, secretary] = await Promise.all([
-      fetchAboutUsSections(lang, fallback),
-      fetchSecretaryMessage(lang).catch(() => null),
-    ]);
-    return mergeSecretaryAboutSection(sections, secretary, lang);
-  });
+  const { data, loading } = useAboutUs();
   const sections = data ?? localizedStaticFallback(language, ABOUT_SECTIONS) ?? {};
   const isValidSection = aboutTabs.some((tab) => tab.id === section);
 
@@ -47,7 +38,11 @@ export default function AboutUs() {
         backgroundImage={hero.heroImage}
       />
       <AboutTabs />
-      {!loading ? <AboutContent section={activeSection} sectionId={section} /> : null}
+      {loading ? (
+        <AboutContentSkeleton sectionId={section} />
+      ) : (
+        <AboutContent section={activeSection} sectionId={section} />
+      )}
     </div>
   );
 }

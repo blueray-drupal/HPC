@@ -55,7 +55,20 @@ export default function InternationalDaysList() {
         backgroundImage={INNER_HERO_BACKGROUND}
       />
 
-      {!loading ? (
+      {loading ? (
+        <div className="international-days-list-page__content" aria-busy="true">
+          <div className="international-days-list-page__intro">
+            <span className="international-days-list-page__skeleton international-days-list-page__skeleton--title" />
+            <span className="international-days-list-page__skeleton international-days-list-page__skeleton--text" />
+            <span className="international-days-list-page__skeleton international-days-list-page__skeleton--text" />
+            <span className="international-days-list-page__skeleton international-days-list-page__skeleton--text international-days-list-page__skeleton--text-short" />
+          </div>
+          <span className="international-days-list-page__skeleton international-days-list-page__skeleton--image" />
+          <p className="international-days-list-page__loading" role="status">
+            {t('common.loading')}
+          </p>
+        </div>
+      ) : (
         <div className="international-days-list-page__content">
           <div className="international-days-list-page__intro">
             <h2 className="international-days-list-page__section-title">{sectionTitle}</h2>
@@ -96,7 +109,7 @@ export default function InternationalDaysList() {
             <span>{t('media.backToInternationalDays')}</span>
           </Link>
         </div>
-      ) : null}
+      )}
 
       <div className="international-days-list-page__share-wrap">
         <AboutShareBar />

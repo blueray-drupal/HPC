@@ -1,6 +1,8 @@
 import { stripHtml } from '@/lib/drupal.js';
-import { getNodes } from './drupalApi.js';
+import { getNodes, JSONAPI_CACHE_UPDATED_EVENT } from './drupalApi.js';
 import { isDefaultSiteLanguage } from './languageContent.js';
+import { fetchSecretaryMessage } from './secretaryMessage.js';
+import { mergeSecretaryAboutSection } from './secretaryMessageContent.js';
 import {
   resolveNodeFileField,
   resolveNodeImageUrl,
@@ -27,6 +29,38 @@ const INCLUDE = [
   'field_plan_and_objectives_paragr.field_sub_objectives.field_image',
   'field_plan_and_objectives_paragr.field_sub_objectives.field_image.field_media_image',
 ];
+
+const SPARSE_FIELDS = {
+  'fields[node--about_us]':
+    'title,created,changed,langcode,status,drupal_internal__nid,field_body,field_sub_body,field_members_of_the_higher_popu,field_sections,field_image,field_pdf,field_functions_of_the_council,field_organizational_structure,field_plan_and_objectives_paragr',
+  'fields[paragraph--functions_of_the_council]':
+    'field_title,field_color_code,field_image,changed,langcode,parent_id,parent_field_name',
+  'fields[paragraph--organizational_structure]':
+    'field_title,field_position,field_email,field_weight,field_image,changed,langcode,parent_id,parent_field_name',
+  'fields[paragraph--plan_and_objectives]':
+    'field_title,field_brief,field_image,field_sub_objectives,changed,langcode,parent_id,parent_field_name',
+  'fields[paragraph--sub_objectives]':
+    'field_title,field_body,field_image,changed,langcode,parent_id,parent_field_name',
+  'fields[media--image]': 'name,changed,field_media_image,langcode',
+  'fields[file--file]': 'uri,filename,filesize,filemime,changed',
+};
+
+const aboutUsCache = new Map();
+const aboutUsInflight = new Map();
+
+function aboutUsCacheKey(language) {
+  return language || 'all';
+}
+
+export function peekAboutUsCache(language) {
+  return aboutUsCache.get(aboutUsCacheKey(language));
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener(JSONAPI_CACHE_UPDATED_EVENT, () => {
+    aboutUsCache.clear();
+  });
+}
 
 const SECTION_CLASSIFICATION_MAP = {
   lnsh_wlt_sys: 'establishment',
@@ -658,6 +692,7 @@ async function fetchAboutUsNodes(language) {
     sort: 'created',
     limit: 100,
     lang: language,
+    filters: SPARSE_FIELDS,
   });
 
   return {
@@ -692,5 +727,29 @@ export async function fetchAboutUsSections(language, fallbackSections = {}) {
     return nextSections;
   } catch {
     return useStaticFallback ? fallbackSections : {};
+  }
+}
+
+export async function fetchAboutUsPage(language, fallbackSections = {}) {
+  const key = aboutUsCacheKey(language);
+  const inflight = aboutUsInflight.get(key);
+  if (inflight) return inflight;
+
+  const request = (async () => {
+    const [sections, secretary] = await Promise.all([
+      fetchAboutUsSections(language, fallbackSections),
+      fetchSecretaryMessage(language).catch(() => null),
+    ]);
+    const merged = mergeSecretaryAboutSection(sections, secretary, language);
+    aboutUsCache.set(key, merged);
+    return merged;
+  })();
+
+  aboutUsInflight.set(key, request);
+
+  try {
+    return await request;
+  } finally {
+    aboutUsInflight.delete(key);
   }
 }

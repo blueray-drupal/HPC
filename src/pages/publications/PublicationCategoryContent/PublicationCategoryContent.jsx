@@ -4,7 +4,7 @@ import { useTranslation } from '@/i18n/useTranslation.js';
 import { useCategoryPublications } from '../useCategoryPublications.js';
 import PublicationFilters from '../PublicationFilters/PublicationFilters.jsx';
 import { PublicationSectionHeaderIcon } from '../PublicationTabs/PublicationTabIcons.jsx';
-import PublicationsGrid from '../PublicationsGrid/PublicationsGrid.jsx';
+import PublicationsGrid, { PublicationsGridSkeleton } from '../PublicationsGrid/PublicationsGrid.jsx';
 import PublicationsPagination from '../PublicationsPagination/PublicationsPagination.jsx';
 import {
   filterPublications,
@@ -87,9 +87,12 @@ export default function PublicationCategoryContent({ category }) {
         />
 
         {loading ? (
-          <p className="publication-category-content__loading" role="status">
-            {t('publications.loading')}
-          </p>
+          <div className="publication-category-content__loading-wrap" aria-busy="true">
+            <PublicationsGridSkeleton />
+            <p className="publication-category-content__loading" role="status">
+              {t('publications.loading')}
+            </p>
+          </div>
         ) : (
           <>
             <PublicationsGrid items={pagination.items} />

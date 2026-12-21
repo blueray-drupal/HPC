@@ -20,6 +20,28 @@ function DownloadIcon() {  return (
   );
 }
 
+export function PublicationsGridSkeleton({ count = 8 }) {
+  return (
+    <ul className="publications-grid" aria-hidden="true">
+      {Array.from({ length: count }, (_, index) => (
+        <li key={index} className="publications-grid__item">
+          <article className="publication-card publication-card--skeleton">
+            <div className="publication-card__cover-wrap">
+              <span className="publication-card__skeleton publication-card__skeleton--cover" />
+            </div>
+            <div className="publication-card__body">
+              <span className="publication-card__skeleton publication-card__skeleton--year" />
+              <span className="publication-card__skeleton publication-card__skeleton--title" />
+              <span className="publication-card__skeleton publication-card__skeleton--title publication-card__skeleton--title-short" />
+              <span className="publication-card__skeleton publication-card__skeleton--download" />
+            </div>
+          </article>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function PublicationsGrid({ items }) {
   const { t } = useTranslation();
 

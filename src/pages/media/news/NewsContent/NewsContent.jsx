@@ -1,32 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '@/hooks/useLanguage.js';
-import { useDrupalFetch } from '@/hooks/useDrupalFetch.js';
+import { useTranslation } from '@/i18n/useTranslation.js';
 import { getMediaSectionTitle } from '@/i18n/navigation.js';
-import { fetchNews, fetchNewsCategories } from '@/services/api/news.js';
-import { localizedStaticFallback } from '@/services/api/languageContent.js';
 import PublicationsPagination from '../../../publications/PublicationsPagination/PublicationsPagination.jsx';
 import { MediaSectionHeaderIcon } from '../../MediaTabs/MediaTabIcons.jsx';
 import NewsFilters from '../NewsFilters/NewsFilters.jsx';
-import NewsGrid from '../NewsGrid/NewsGrid.jsx';
+import NewsGrid, { NewsGridSkeleton } from '../NewsGrid/NewsGrid.jsx';
+import { useNewsPage } from '../useNewsPage.js';
 import {
   filterNews,
   NEWS_CATEGORIES,
-  NEWS_ITEMS_FALLBACK,
   NEWS_PER_PAGE,
   NEWS_YEARS,
   paginateNews,
 } from '../newsListData.js';
 import './NewsContent.css';
-
-function staticNewsItems(language) {
-  return localizedStaticFallback(language, NEWS_ITEMS_FALLBACK) ?? [];
-}
-
-function buildFallbackCategories(language) {
-  return [...new Set(staticNewsItems(language).map((item) => item.category).filter(Boolean))].map(
-    (name) => ({ id: name, name }),
-  );
-}
 
 function extractYears(items) {
   return [...new Set(items.map((item) => String(item.year)).filter(Boolean))].sort(
@@ -34,29 +22,11 @@ function extractYears(items) {
   );
 }
 
-async function fetchNewsPageData(language) {
-  const fallbackItems = staticNewsItems(language);
-
-  try {
-    const [items, terms] = await Promise.all([fetchNews(language), fetchNewsCategories(language)]);
-    return {
-      items: items.length ? items : fallbackItems,
-      categories: terms.length ? terms : buildFallbackCategories(language),
-    };
-  } catch {
-    return {
-      items: fallbackItems,
-      categories: buildFallbackCategories(language),
-    };
-  }
-}
-
 export default function NewsContent() {
   const { language } = useLanguage();
+  const { t } = useTranslation();
   const sectionTitle = getMediaSectionTitle(language, 'news');
-  const { data, loading } = useDrupalFetch(fetchNewsPageData);
-  const newsItems = data?.items ?? staticNewsItems(language);
-  const categories = data?.categories ?? buildFallbackCategories(language);
+  const { items: newsItems, categories, loading } = useNewsPage();
   const [category, setCategory] = useState('');
   const [year, setYear] = useState('');
   const [query, setQuery] = useState('');
@@ -109,20 +79,27 @@ export default function NewsContent() {
           <span className="news-content__header-line" aria-hidden="true" />
         </header>
 
-        {!loading ? (
-          <>
-            <NewsFilters
-              categories={categoryOptions}
-              years={years}
-              category={category}
-              year={year}
-              query={query}
-              onCategoryChange={setCategory}
-              onYearChange={setYear}
-              onQueryChange={setQuery}
-              onSubmit={handleSubmit}
-            />
+        <NewsFilters
+          categories={categoryOptions}
+          years={years}
+          category={category}
+          year={year}
+          query={query}
+          onCategoryChange={setCategory}
+          onYearChange={setYear}
+          onQueryChange={setQuery}
+          onSubmit={handleSubmit}
+        />
 
+        {loading ? (
+          <div className="news-content__loading-wrap" aria-busy="true">
+            <NewsGridSkeleton />
+            <p className="news-content__loading" role="status">
+              {t('common.loading')}
+            </p>
+          </div>
+        ) : (
+          <>
             <NewsGrid items={pagination.items} />
 
             <PublicationsPagination
@@ -131,7 +108,7 @@ export default function NewsContent() {
               onPageChange={setCurrentPage}
             />
           </>
-        ) : null}
+        )}
       </div>
     </section>
   );
