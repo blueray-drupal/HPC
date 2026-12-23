@@ -27,6 +27,12 @@
   object-fit: cover;
 }
 
+.news-grid__image--placeholder {
+  object-fit: contain;
+  padding: 1.25rem;
+  background: #f8fafc;
+}
+
 .news-grid__date-badge {
   position: absolute;
   top: 16px;

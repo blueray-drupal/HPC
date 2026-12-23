@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
+import ContentImage from '@/components/ContentImage/ContentImage.jsx';
 import AboutShareBar from '../../../about-us/AboutShareBar/AboutShareBar.jsx';
 import InnerHero from '../../../about-us/InnerHero/InnerHero.jsx';
 import { useDrupalFetch } from '@/hooks/useDrupalFetch.js';
@@ -10,6 +11,17 @@ import { buildHeroBreadcrumbs, INNER_HERO_BACKGROUND } from '@/i18n/innerHero.js
 import { translate, useTranslation } from '@/i18n/useTranslation.js';
 import { getNewsBody, getNewsById } from '../newsListData.js';
 import './NewsDetail.css';
+
+function DownloadIcon() {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path
+        d="M9 12.375L4.5 7.875L5.55 6.825L8.25 9.525V2.25H9.75V9.525L12.45 6.825L13.5 7.875L9 12.375ZM3.75 15.75C3.3375 15.75 2.98438 15.6031 2.69063 15.3094C2.39688 15.0156 2.25 14.6625 2.25 14.25V12.75H3.75V14.25H14.25V12.75H15.75V14.25C15.75 14.6625 15.6083 15.0156 15.3146 15.3094C15.0208 15.6031 14.6677 15.75 14.2552 15.75H3.75Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
 
 function BackArrowIcon() {
   return (
@@ -87,6 +99,9 @@ export default function NewsDetail() {
   const paragraphs = getNewsBody(article);
   const categoryLabel =
     article.categoryLabel ?? article.category ?? t('news.defaultCategory');
+  const pdfLabel = article.pdfFilename
+    ? `${t('news.downloadPdf')} (${article.pdfFilename})`
+    : t('news.downloadPdf');
 
   return (
     <div className="news-detail-page">
@@ -108,15 +123,35 @@ export default function NewsDetail() {
 
             <h1 className="news-detail__title">{article.title}</h1>
 
-            <AboutShareBar
-              className="news-detail__share"
-              shareUrl={article.link}
-              ariaLabel={t('share.newsArticle')}
-            />
+            <div className="news-detail__actions">
+              {article.downloadUrl ? (
+                <a
+                  href={article.downloadUrl}
+                  className="news-detail__download"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download={article.pdfFilename || undefined}
+                >
+                  <DownloadIcon />
+                  <span>{pdfLabel}</span>
+                </a>
+              ) : null}
+
+              <AboutShareBar
+                className="news-detail__share"
+                shareUrl={article.link}
+                ariaLabel={t('share.newsArticle')}
+              />
+            </div>
           </header>
 
           <div className="news-detail__image-wrap">
-            <img src={article.image} alt="" className="news-detail__image" />
+            <ContentImage
+              src={article.image}
+              alt=""
+              className="news-detail__image"
+              placeholderClassName="news-detail__image--placeholder"
+            />
           </div>
 
           {article.bodyHtml ? (

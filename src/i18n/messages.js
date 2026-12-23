@@ -148,9 +148,17 @@ export const MESSAGES = {
       emptyResults: 'لا توجد أخبار مطابقة لمعايير البحث.',
       defaultCategory: 'أخبار المجلس',
       backToNews: 'الرجوع إلى صفحة الأخبار',
+      downloadPdf: 'تحميل الملف (PDF)',
     },
     programs: {
       tabsAria: 'أقسام البرامج',
+    },
+    ticker: {
+      announcement: 'إعلان',
+      loading: 'جاري التحميل…',
+      backToHome: 'العودة إلى الرئيسية',
+      downloadPdf: 'تحميل الملف (PDF)',
+      publishDate: 'تاريخ النشر',
     },
     tenders: {
       filtersAria: 'تصفية العطاءات',
@@ -158,6 +166,15 @@ export const MESSAGES = {
       filterNumber: 'رقم العطاء',
       loading: 'جاري تحميل العطاءات…',
       emptyResults: 'لا توجد عطاءات مطابقة لمعايير البحث.',
+      backToTenders: 'العودة إلى العطاءات',
+      downloadPdf: 'تحميل ملف العطاء (PDF)',
+      detail: {
+        number: 'رقم العطاء',
+        category: 'التصنيف',
+        status: 'الحالة',
+        publishDate: 'تاريخ الطرح',
+        endDate: 'تاريخ الإغلاق',
+      },
     },
     about: {
       pageTitle: 'عن المجلس',
@@ -418,9 +435,17 @@ export const MESSAGES = {
       emptyResults: 'No news items match your filters.',
       defaultCategory: 'Council news',
       backToNews: 'Back to news',
+      downloadPdf: 'Download file (PDF)',
     },
     programs: {
       tabsAria: 'Program sections',
+    },
+    ticker: {
+      announcement: 'Announcement',
+      loading: 'Loading…',
+      backToHome: 'Back to home',
+      downloadPdf: 'Download file (PDF)',
+      publishDate: 'Publish date',
     },
     tenders: {
       filtersAria: 'Filter tenders',
@@ -428,6 +453,15 @@ export const MESSAGES = {
       emptyResults: 'No tenders match your search criteria.',
       filterName: 'Tender name',
       filterNumber: 'Tender number',
+      backToTenders: 'Back to tenders',
+      downloadPdf: 'Download tender document (PDF)',
+      detail: {
+        number: 'Tender number',
+        category: 'Category',
+        status: 'Status',
+        publishDate: 'Publish date',
+        endDate: 'Closing date',
+      },
     },
     about: {
       pageTitle: 'About the Council',

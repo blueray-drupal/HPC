@@ -1,10 +1,12 @@
-import { stripHtml } from '@/lib/drupal.js';
-import { getAllNodes } from './drupalApi.js';
+import { plainTextFromHtml } from '@/lib/drupal.js';
+import { getAllNodes, getNode } from './drupalApi.js';
+import { localizedStaticFallback } from './languageContent.js';
 import {
   resolveNodeFileField,
   resolveTaxonomyTermWithIcon,
 } from './jsonApiHelpers.js';
 import { TENDER_CATEGORIES } from '@/pages/tenders/tendersData.js';
+import { isTickerEnabled } from './ticker.js';
 
 const EXCERPT_MAX_LENGTH = 180;
 
@@ -115,11 +117,12 @@ function mapStatus(value) {
   return 'closed';
 }
 
-export function mapTenderNode(node, included = []) {
+export function mapTenderNode(node, included = [], options = {}) {
+  const { requireActive = true } = options;
   const attributes = node.attributes || {};
   const endDateRaw = readEndDateValue(attributes);
 
-  if (!isTenderActive(endDateRaw)) {
+  if (requireActive && !isTenderActive(endDateRaw)) {
     return null;
   }
 
@@ -127,6 +130,7 @@ export function mapTenderNode(node, included = []) {
   const category = resolveTaxonomyTermWithIcon(node, 'field_tenders_category', included);
   const bodyHtml = attributes.field_body?.processed || attributes.field_body?.value || '';
   const title = attributes.title || '';
+  const publishDateRaw = attributes.field_date || attributes.created || '';
 
   if (!title) return null;
 
@@ -135,15 +139,19 @@ export function mapTenderNode(node, included = []) {
     nid: attributes.drupal_internal__nid,
     number: attributes.field_tender_number || '',
     title,
-    excerpt: truncateExcerpt(stripHtml(bodyHtml)),
-    publishDate: formatTenderDate(attributes.field_date || attributes.created),
+    excerpt: truncateExcerpt(plainTextFromHtml(bodyHtml)),
+    bodyHtml,
+    publishDate: formatTenderDate(publishDateRaw),
+    publishDateRaw,
     endDate: endDateRaw,
+    endDateFormatted: formatTenderDate(endDateRaw),
     status: mapStatus(attributes.field_status),
     category: resolveCategoryKey(category),
     categoryLabel: category?.name || '',
     categoryIcon: category?.iconUrl || null,
     downloadUrl: document?.url || null,
     filename: document?.filename || '',
+    showInTicker: isTickerEnabled(attributes.field_ticker),
   };
 }
 
@@ -173,4 +181,23 @@ async function fetchTenderNodes(language) {
 
 export async function fetchTenders(language) {
   return fetchTenderNodes(language);
+}
+
+export async function fetchTenderById(language, id, fallbackItem = null) {
+  const fallback = localizedStaticFallback(language, fallbackItem);
+  if (!id) return fallback;
+
+  try {
+    const response = await getNode(CONTENT_TYPE, id, {
+      lang: language,
+      include: INCLUDE,
+    });
+    const node = response?.data;
+    if (!node) return fallback;
+
+    const item = mapTenderNode(node, response?.included || [], { requireActive: false });
+    return item || fallback;
+  } catch {
+    return fallback;
+  }
 }

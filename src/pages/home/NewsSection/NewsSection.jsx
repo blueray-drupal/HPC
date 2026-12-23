@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import ContentImage from '@/components/ContentImage/ContentImage.jsx';
 import { ChevronLeft } from 'lucide-react';
 import { useDrupalFetch } from '@/hooks/useDrupalFetch.js';
 import { useLanguage } from '@/hooks/useLanguage.js';
@@ -67,7 +68,12 @@ export default function NewsSection() {
           {latestNews.map((item) => (
             <article key={item.id} className="news-section__card">
               <div className="news-section__image-wrap">
-                <img src={item.image} alt="" className="news-section__image" />
+                <ContentImage
+                  src={item.image}
+                  alt=""
+                  className="news-section__image"
+                  placeholderClassName="news-section__image--placeholder"
+                />
                 <span className="news-section__badge">{item.category}</span>
               </div>
 

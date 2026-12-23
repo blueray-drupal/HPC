@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import ContentImage from '@/components/ContentImage/ContentImage.jsx';
 import { ChevronLeft } from 'lucide-react';
 import { useDrupalFetch } from '@/hooks/useDrupalFetch.js';
 import { useLanguage } from '@/hooks/useLanguage.js';
@@ -99,7 +100,12 @@ export default function MediaBriefings() {
 
       <article className="media-briefings__card">
         <div className="media-briefings__image-wrap">
-          <img src={item.image} alt="" className="media-briefings__image" />
+          <ContentImage
+            src={item.image}
+            alt=""
+            className="media-briefings__image"
+            placeholderClassName="media-briefings__image--placeholder"
+          />
         </div>
 
         <div className="media-briefings__content">

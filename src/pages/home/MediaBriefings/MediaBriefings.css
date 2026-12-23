@@ -18,7 +18,7 @@
   display: flex;
   height: 450px;
   min-height: 450px;
-  padding-left: 40px;
+  padding-inline-start: 40px;
   justify-content: space-between;
   align-items: center;
   gap: 31px;
@@ -26,7 +26,6 @@
   border-radius: 27px;
   background: #fff;
   box-shadow: 0 4.5px 22.5px 0 rgb(0 0 0 / 4%);
-  direction: ltr;
 }
 
 .media-briefings__image-wrap {
@@ -54,7 +53,8 @@
   /* align-items: stretch; */
   justify-content: center;
   min-width: 0;
-  padding: 2rem 2.5rem 2rem 0;
+  padding-block: 2rem;
+  padding-inline: 0 2.5rem;
   max-width: 530px;
 }
 html[dir="rtl"] .media-briefings__content *{
@@ -83,6 +83,10 @@ html[dir="rtl"] .media-briefings__content *{
 
 .media-briefings__description {
   margin: 0 0 1.75rem;
+}
+
+html[dir='rtl'] .media-briefings__cta {
+  align-self: flex-start;
 }
 
 .media-briefings__cta {

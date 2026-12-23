@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { useTranslation } from '@/i18n/useTranslation.js';
 import { TENDER_CATEGORIES, TENDER_STATUSES } from '../tendersData.js';
 import './TendersGrid.css';
 
@@ -53,11 +55,12 @@ function CategoryIcon({ type }) {
 }
 
 function TenderCard({ item }) {
+  const { t } = useTranslation();
   const status = TENDER_STATUSES[item.status] || TENDER_STATUSES.closed;
   const categoryKey = TENDER_CATEGORIES[item.category] ? item.category : 'supply';
   const category = TENDER_CATEGORIES[categoryKey];
   const categoryLabel = item.categoryLabel || category?.label || '';
-  const cardClassName = `tenders-grid__card${item.downloadUrl ? ' tenders-grid__card--link' : ''}`;
+  const cardClassName = 'tenders-grid__card tenders-grid__card--link';
 
   const content = (
     <>
@@ -76,36 +79,26 @@ function TenderCard({ item }) {
       </div>
 
       <div className="tenders-grid__body">
-        <p className="tenders-grid__number">رقم العطاء: {item.number}</p>
+        <p className="tenders-grid__number">
+          {t('tenders.detail.number')}: {item.number}
+        </p>
         <h3 className="tenders-grid__title">{item.title}</h3>
         {item.excerpt ? <p className="tenders-grid__excerpt">{item.excerpt}</p> : null}
       </div>
 
       <div className="tenders-grid__date">
         <CalendarIcon />
-        <span>تاريخ الطرح: {item.publishDate}</span>
+        <span>
+          {t('tenders.detail.publishDate')}: {item.publishDate}
+        </span>
       </div>
     </>
   );
 
-  if (item.downloadUrl) {
-    return (
-      <a
-        href={item.downloadUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={cardClassName}
-        aria-label={`فتح ملف ${item.title}`}
-      >
-        {content}
-      </a>
-    );
-  }
-
   return (
-    <article className={cardClassName}>
+    <Link to={`/tenders/${item.id}`} className={cardClassName} aria-label={item.title}>
       {content}
-    </article>
+    </Link>
   );
 }
 

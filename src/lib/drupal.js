@@ -48,3 +48,32 @@ export function stripHtml(value = '') {
     .replace(/\s+/g, ' ')
     .trim();
 }
+
+const CARD_SYMBOL_PATTERN =
+  /[\u2022\u2023\u25E6\u2043\u00B7\u25AA\u25AB\u25CF\u25CB\u25A0\u25A1\u2219\u2027•◦▪▫●○■□*·‧]/g;
+
+/** Plain text for grid/card excerpts: no HTML, entities, or list bullet symbols. */
+export function plainTextFromHtml(html = '') {
+  let text = stripHtml(html);
+
+  if (typeof document !== 'undefined') {
+    const el = document.createElement('textarea');
+    el.innerHTML = text;
+    text = el.value;
+  } else {
+    text = text
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&#160;/g, ' ')
+      .replace(/&amp;/gi, '&')
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>');
+  }
+
+  return text
+    .replace(/\u00a0/g, ' ')
+    .replace(CARD_SYMBOL_PATTERN, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}

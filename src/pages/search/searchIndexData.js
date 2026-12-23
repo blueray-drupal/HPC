@@ -95,7 +95,7 @@ export function buildSearchIndex() {
       contentType: 'tenders',
       publishDate: item.publishDate,
       year: Number(String(item.publishDate || '').match(/\d{4}/)?.[0]) || 2024,
-      path: '/tenders',
+      path: `/tenders/${item.id}`,
       keywords: [item.title, item.number, 'عطاء', 'عطاءات'],
     });
   });
