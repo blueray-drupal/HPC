@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import ContentImage from '@/components/ContentImage/ContentImage.jsx';
 import { useTranslation } from '@/i18n/useTranslation.js';
 import AboutShareBar from '../../../about-us/AboutShareBar/AboutShareBar.jsx';
 import './NewsGrid.css';
@@ -54,7 +55,13 @@ export default function NewsGrid({ items }) {
       {items.map((item) => (
         <article key={item.id} className="news-grid__card">
           <div className="news-grid__image-wrap">
-            <img src={item.image} alt="" className="news-grid__image" loading="lazy" />
+            <ContentImage
+              src={item.image}
+              alt=""
+              className="news-grid__image"
+              placeholderClassName="news-grid__image--placeholder"
+              loading="lazy"
+            />
             <time className="news-grid__date-badge" dateTime={item.dateTime}>
               <CalendarIcon />
               <span>{item.date}</span>

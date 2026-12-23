@@ -1,0 +1,17 @@
+.ticker-detail__image-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #e8ecef;
+  border-radius: 14px;
+  background: #f9fafb;
+}
+
+.ticker-detail__image {
+  width: 100%;
+  max-width: 420px;
+  max-height: 280px;
+  object-fit: contain;
+  border-radius: 10px;
+}

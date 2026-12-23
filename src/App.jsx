@@ -17,6 +17,8 @@ import MediaBriefingsList from './pages/media/briefings/MediaBriefingsList.jsx';
 import PhotoDetail from './pages/media/photos/PhotoDetail/PhotoDetail.jsx';
 import InternationalDaysList from './pages/media/international-days/InternationalDaysList/InternationalDaysList.jsx';
 import Tenders from './pages/tenders/Tenders.jsx';
+import TenderDetail from './pages/tenders/TenderDetail/TenderDetail.jsx';
+import TickerDetail from './pages/ticker/TickerDetail/TickerDetail.jsx';
 import Jobs from './pages/jobs/Jobs.jsx';
 import JobDetail from './pages/jobs/JobDetail/JobDetail.jsx';
 import Contact from './pages/contact/Contact.jsx';
@@ -36,6 +38,7 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
+      <Route path="/ticker/:id" element={<TickerDetail />} />
       <Route path="/about" element={<Navigate to="/about/establishment" replace />} />
       <Route path="/about/:section" element={<AboutUs />} />
       <Route path="/publications" element={<Publications />} />
@@ -50,6 +53,7 @@ function AppRoutes() {
       <Route path="/media/international-days/list" element={<InternationalDaysList />} />
       <Route path="/media/:section" element={<Media />} />
       <Route path="/tenders" element={<Tenders />} />
+      <Route path="/tenders/:id" element={<TenderDetail />} />
       <Route path="/jobs" element={<Jobs />} />
       <Route path="/jobs/:id" element={<JobDetail />} />
       <Route path="/contact" element={<Contact />} />

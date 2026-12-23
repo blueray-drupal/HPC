@@ -1,4 +1,5 @@
 import { resolveDrupalFileUrl } from '@/lib/drupal.js';
+import { withDefaultContentImage } from '@/lib/contentImage.js';
 
 export function findIncludedItem(included = [], type, id) {
   if (!type || !id) return null;
@@ -22,6 +23,10 @@ export function resolveNodeImageUrl(node, fieldName, included = []) {
   const mediaRef = node?.relationships?.[fieldName]?.data;
   if (!mediaRef) return null;
   return resolveMediaImageUrl(mediaRef, included);
+}
+
+export function resolveContentImageUrl(node, fieldName, included = []) {
+  return withDefaultContentImage(resolveNodeImageUrl(node, fieldName, included));
 }
 
 export function resolveNodeMediaImageUrls(node, fieldName, included = []) {

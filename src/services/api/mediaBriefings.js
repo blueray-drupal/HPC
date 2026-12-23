@@ -1,6 +1,6 @@
 import { stripHtml } from '@/lib/drupal.js';
 import { getNode, getNodes } from './drupalApi.js';
-import { resolveNodeImageUrl } from './jsonApiHelpers.js';
+import { resolveContentImageUrl } from './jsonApiHelpers.js';
 
 const CONTENT_TYPE = 'media_briefings';
 const INCLUDE = ['field_image', 'field_image.field_media_image'];
@@ -76,7 +76,7 @@ export function mapMediaBriefingNode(node, included = [], language = 'ar') {
     title: node.attributes?.title || '',
     categoryLabel: 'أخبار المجلس',
     description: getExcerpt(bodyHtml),
-    image: resolveNodeImageUrl(node, 'field_image', included) || '/logo.png',
+    image: resolveContentImageUrl(node, 'field_image', included),
     link: `/media/briefings/${node.id}`,
     bodyHtml,
     body: [stripHtml(bodyHtml)].filter(Boolean),

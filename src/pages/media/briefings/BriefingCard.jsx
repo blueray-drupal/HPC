@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import ContentImage from '@/components/ContentImage/ContentImage.jsx';
 import { ChevronLeft } from 'lucide-react';
 import { useTranslation } from '@/i18n/useTranslation.js';
 import './BriefingCard.css';
@@ -20,7 +21,13 @@ export default function BriefingCard({ item }) {
   return (
     <article className="briefing-card">
       <div className="briefing-card__image-wrap">
-        <img src={item.image} alt="" className="briefing-card__image" loading="lazy" />
+        <ContentImage
+          src={item.image}
+          alt=""
+          className="briefing-card__image"
+          placeholderClassName="briefing-card__image--placeholder"
+          loading="lazy"
+        />
       </div>
 
       <div className="briefing-card__body">

@@ -1,13 +1,26 @@
 import { translate } from '@/i18n/useTranslation.js';
-import { stripHtml } from '@/lib/drupal.js';
+import { plainTextFromHtml, stripHtml } from '@/lib/drupal.js';
 import { getNode, getNodes, getTaxonomyTerms, JSONAPI_CACHE_UPDATED_EVENT } from './drupalApi.js';
-import { resolveNodeImageUrl, resolveTaxonomyTerm } from './jsonApiHelpers.js';
+import {
+  resolveNodeDocumentOrFile,
+  resolveContentImageUrl,
+  resolveTaxonomyTerm,
+} from './jsonApiHelpers.js';
+import { isTickerEnabled } from './ticker.js';
 
 const CONTENT_TYPE = 'news';
 const CATEGORY_VOCABULARY = 'news_category';
-const INCLUDE = ['field_image', 'field_image.field_media_image', 'field_news_category'];
+const LIST_INCLUDE = [
+  'field_image',
+  'field_image.field_media_image',
+  'field_news_category',
+];
+
+const DETAIL_INCLUDE = [...LIST_INCLUDE, 'field_pdf'];
+
 const PAGE_SIZE = 50;
-const PARALLEL_PAGE_COUNT = 5;
+const PARALLEL_PAGE_COUNT = 3;
+const LIST_MAX_ITEMS = 180;
 
 const newsCache = new Map();
 const newsInflight = new Map();
@@ -77,7 +90,7 @@ function formatNewsDate(isoDate, language = 'ar', { withWeekday = false } = {}) 
 }
 
 function getExcerpt(html, maxLength = 180) {
-  const text = stripHtml(html);
+  const text = plainTextFromHtml(html);
   if (text.length <= maxLength) return text;
   return `${text.slice(0, maxLength).trim()}...`;
 }
@@ -99,6 +112,7 @@ export function mapNewsNode(node, included = [], language = 'ar') {
   const bodyHtml = node.attributes?.field_body?.processed || node.attributes?.field_body?.value || '';
   const fieldDate = node.attributes?.field_date || node.attributes?.created || '';
   const category = resolveTaxonomyTerm(node, 'field_news_category', included);
+  const pdf = resolveNodeDocumentOrFile(node, 'field_pdf', included);
   const date = new Date(fieldDate);
   const year = Number.isNaN(date.getTime()) ? null : date.getUTCFullYear();
   const defaultCategory = translate(language, 'news.defaultCategory');
@@ -118,8 +132,11 @@ export function mapNewsNode(node, included = [], language = 'ar') {
     displayDate: formatNewsDate(fieldDate, language, { withWeekday: true }),
     dateTime: fieldDate,
     year,
-    image: resolveNodeImageUrl(node, 'field_image', included) || '/logo.png',
+    image: resolveContentImageUrl(node, 'field_image', included),
     link: `/media/news/${node.id}`,
+    downloadUrl: pdf?.url || null,
+    pdfFilename: pdf?.filename || '',
+    showInTicker: isTickerEnabled(node.attributes?.field_ticker),
   };
 }
 
@@ -160,7 +177,7 @@ function mergeNewsPage(nodesById, includedByKey, response) {
   }
 }
 
-async function fetchNewsPage(language, offset, limit = PAGE_SIZE) {
+async function fetchNewsPage(language, offset, limit = PAGE_SIZE, include = LIST_INCLUDE) {
   const filters = {};
 
   if (language) {
@@ -172,7 +189,7 @@ async function fetchNewsPage(language, offset, limit = PAGE_SIZE) {
   }
 
   return getNodes(CONTENT_TYPE, {
-    include: INCLUDE,
+    include,
     sort: '-field_date',
     limit,
     lang: language,
@@ -188,7 +205,7 @@ async function fetchNewsNodes(language, { limit = PAGE_SIZE } = {}) {
   }
 
   const response = await getNodes(CONTENT_TYPE, {
-    include: INCLUDE,
+    include: LIST_INCLUDE,
     sort: '-field_date',
     limit,
     lang: language,
@@ -197,20 +214,24 @@ async function fetchNewsNodes(language, { limit = PAGE_SIZE } = {}) {
   return extractNewsItems(response, language);
 }
 
-async function loadAllNewsNodes(language, { onUpdate } = {}) {
+function buildNewsItemsSnapshot(nodesById, includedByKey, language) {
+  return extractNewsItems(
+    { data: [...nodesById.values()], included: [...includedByKey.values()] },
+    language,
+  );
+}
+
+async function loadAllNewsNodes(language, { onUpdate, maxItems = LIST_MAX_ITEMS } = {}) {
   const nodesById = new Map();
   const includedByKey = new Map();
 
   const firstPage = await fetchNewsPage(language, 0);
   mergeNewsPage(nodesById, includedByKey, firstPage);
 
-  const firstItems = extractNewsItems(
-    { data: [...nodesById.values()], included: [...includedByKey.values()] },
-    language,
-  );
+  const firstItems = buildNewsItemsSnapshot(nodesById, includedByKey, language);
   onUpdate?.(firstItems);
 
-  if (!firstPage?.links?.next?.href) {
+  if (!firstPage?.links?.next?.href || nodesById.size >= maxItems) {
     return firstItems;
   }
 
@@ -218,9 +239,9 @@ async function loadAllNewsNodes(language, { onUpdate } = {}) {
   let reachedEnd = false;
   let waveIndex = 0;
 
-  while (!reachedEnd) {
-    if (waveIndex >= 100) {
-      throw new Error('JSON:API pagination exceeded safe page limit');
+  while (!reachedEnd && nodesById.size < maxItems) {
+    if (waveIndex >= 20) {
+      break;
     }
 
     waveIndex += 1;
@@ -232,12 +253,6 @@ async function loadAllNewsNodes(language, { onUpdate } = {}) {
       mergeNewsPage(nodesById, includedByKey, page);
     }
 
-    const mappedItems = extractNewsItems(
-      { data: [...nodesById.values()], included: [...includedByKey.values()] },
-      language,
-    );
-    onUpdate?.(mappedItems);
-
     const lastPage = pages[pages.length - 1];
     if (!lastPage?.links?.next?.href) {
       reachedEnd = true;
@@ -246,10 +261,10 @@ async function loadAllNewsNodes(language, { onUpdate } = {}) {
     offset += PARALLEL_PAGE_COUNT * PAGE_SIZE;
   }
 
-  return extractNewsItems(
-    { data: [...nodesById.values()], included: [...includedByKey.values()] },
-    language,
-  );
+  const finalItems = buildNewsItemsSnapshot(nodesById, includedByKey, language);
+  onUpdate?.(finalItems);
+
+  return finalItems;
 }
 
 async function fetchAllNews(language, { onUpdate } = {}) {
@@ -274,7 +289,7 @@ async function fetchAllNews(language, { onUpdate } = {}) {
 
       if (!items.length && language) {
         const fallbackResponse = await getNodes(CONTENT_TYPE, {
-          include: INCLUDE,
+          include: LIST_INCLUDE,
           sort: '-field_date',
           limit: PAGE_SIZE,
           lang: language,
@@ -312,17 +327,16 @@ export async function fetchNewsById(id, language) {
   try {
     const response = await getNode(CONTENT_TYPE, id, {
       lang: language,
-      include: INCLUDE,
+      include: DETAIL_INCLUDE,
     });
 
     if (response?.data) {
       return mapNewsNode(response.data, response.included || [], language);
     }
   } catch {
-    // fall through to list lookup
+    // fall through to cache lookup
   }
 
   const cached = peekNewsCache(language);
-  const items = cached?.length ? cached : await fetchAllNews(language);
-  return items.find((item) => item.id === id || String(item.nid) === String(id)) ?? null;
+  return cached?.find((item) => item.id === id || String(item.nid) === String(id)) ?? null;
 }

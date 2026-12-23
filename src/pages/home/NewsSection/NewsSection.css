@@ -115,6 +115,12 @@
   object-fit: cover;
 }
 
+.news-section__image--placeholder {
+  object-fit: contain;
+  padding: 1rem;
+  background: #f8fafc;
+}
+
 .news-section__badge {
   position: absolute;
   top: 12px;

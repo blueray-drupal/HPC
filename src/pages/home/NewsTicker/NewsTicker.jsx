@@ -3,12 +3,11 @@ import { Link } from 'react-router-dom';
 import { useDrupalFetch } from '@/hooks/useDrupalFetch.js';
 import { useLanguage } from '@/hooks/useLanguage.js';
 import { useTranslation } from '@/i18n/useTranslation.js';
-import { fetchNews } from '@/services/api/news.js';
+import { withDefaultContentImage } from '@/lib/contentImage.js';
+import { localizedStaticFallback } from '@/services/api/languageContent.js';
+import { fetchHomeTickerItems } from '@/services/api/ticker.js';
 import { NEWS_TICKER_ITEMS } from './newsTickerData.js';
 import './NewsTicker.css';
-
-const TICKER_NEWS_LIMIT = 4;
-const HOME_NEWS_FETCH_LIMIT = 12;
 
 /** Half-loop duration at 4 headlines × 4 repeats (matches original static ticker feel). */
 const TICKER_BASE_DURATION_SEC = 150;
@@ -77,12 +76,24 @@ function buildLoopItems(items) {
   return [...segment, ...segment];
 }
 
-function mapNewsToTickerItems(newsItems) {
-  return newsItems.slice(0, TICKER_NEWS_LIMIT).map((item) => ({
-    id: item.id,
-    title: item.title,
-    link: item.link || '/media/news',
-  }));
+function TickerItemLink({ item, className, children }) {
+  if (!item.link) {
+    return <span className={className}>{children}</span>;
+  }
+
+  if (item.external) {
+    return (
+      <a href={item.link} className={className} target="_blank" rel="noopener noreferrer">
+        {children}
+      </a>
+    );
+  }
+
+  return (
+    <Link to={item.link} className={className}>
+      {children}
+    </Link>
+  );
 }
 
 export default function NewsTicker() {
@@ -92,17 +103,17 @@ export default function NewsTicker() {
   const [paused, setPaused] = useState(false);
 
   const { data, loading } = useDrupalFetch((lang) =>
-    fetchNews(lang, { limit: HOME_NEWS_FETCH_LIMIT }).catch(() => null),
+    fetchHomeTickerItems(lang).catch(() => null),
   );
 
   const tickerItems = useMemo(() => {
     if (data?.length) {
-      return mapNewsToTickerItems(data);
+      return data;
     }
     if (loading) {
       return [];
     }
-    return language === 'ar' ? NEWS_TICKER_ITEMS : [];
+    return localizedStaticFallback(language, NEWS_TICKER_ITEMS) ?? [];
   }, [data, loading, language]);
 
   const loopItems = useMemo(() => {
@@ -144,10 +155,10 @@ export default function NewsTicker() {
               className="news-ticker__item"
               aria-hidden={index >= segmentLength ? true : undefined}
             >
-              <img src="/logo.png" alt="" className="news-ticker__separator" />
-              <Link to={item.link} className="news-ticker__link">
+              <img src={withDefaultContentImage(item.image)} alt="" className="news-ticker__separator" />
+              <TickerItemLink item={item} className="news-ticker__link">
                 {item.title}
-              </Link>
+              </TickerItemLink>
             </span>
           ))}
         </div>

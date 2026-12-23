@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import ContentImage from '@/components/ContentImage/ContentImage.jsx';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import AboutShareBar from '../../about-us/AboutShareBar/AboutShareBar.jsx';
 import InnerHero from '../../about-us/InnerHero/InnerHero.jsx';
@@ -106,7 +107,12 @@ export default function MediaBriefingDetail() {
           </header>
 
           <div className="news-detail__image-wrap">
-            <img src={briefing.image} alt="" className="news-detail__image" />
+            <ContentImage
+              src={briefing.image}
+              alt=""
+              className="news-detail__image"
+              placeholderClassName="news-detail__image--placeholder"
+            />
           </div>
 
           {briefing.bodyHtml ? (
